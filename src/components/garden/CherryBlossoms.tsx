@@ -2,7 +2,7 @@ import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const PETAL_COUNT = 150;
+const PETAL_COUNT = 80;
 
 interface CherryBlossomsProps {
   scrollProgress: number;
@@ -15,12 +15,12 @@ const CherryBlossoms = ({ scrollProgress }: CherryBlossomsProps) => {
 
   const petals = useMemo(() => {
     return Array.from({ length: PETAL_COUNT }, () => ({
-      x: (Math.random() - 0.5) * 60,
-      y: 5 + Math.random() * 15,
-      z: -Math.random() * 120,
-      speedY: 0.3 + Math.random() * 0.5,
-      speedX: (Math.random() - 0.5) * 0.5,
-      rotSpeed: (Math.random() - 0.5) * 2,
+      x: (Math.random() - 0.5) * 50,
+      y: 4 + Math.random() * 12,
+      z: -Math.random() * 130,
+      speedY: 0.2 + Math.random() * 0.4,
+      speedX: (Math.random() - 0.5) * 0.3,
+      rotSpeed: (Math.random() - 0.5) * 1.5,
       phase: Math.random() * Math.PI * 2,
     }));
   }, []);
@@ -32,12 +32,12 @@ const CherryBlossoms = ({ scrollProgress }: CherryBlossomsProps) => {
     for (let i = 0; i < PETAL_COUNT; i++) {
       const p = petals[i];
       const t = timeRef.current;
-      const y = ((p.y - t * p.speedY) % 20 + 20) % 20;
-      const x = p.x + Math.sin(t * 0.5 + p.phase) * 2;
+      const y = ((p.y - t * p.speedY) % 16 + 16) % 16;
+      const x = p.x + Math.sin(t * 0.4 + p.phase) * 1.5;
 
-      dummy.position.set(x, y, p.z + scrollProgress * -120 * 0.1);
-      dummy.rotation.set(t * p.rotSpeed, t * 0.5, t * 0.3);
-      dummy.scale.setScalar(0.08);
+      dummy.position.set(x, y, p.z);
+      dummy.rotation.set(t * p.rotSpeed, t * 0.4, t * 0.2);
+      dummy.scale.setScalar(0.06);
       dummy.updateMatrix();
       meshRef.current.setMatrixAt(i, dummy.matrix);
     }
@@ -48,12 +48,12 @@ const CherryBlossoms = ({ scrollProgress }: CherryBlossomsProps) => {
     <instancedMesh ref={meshRef} args={[undefined, undefined, PETAL_COUNT]}>
       <planeGeometry args={[1, 0.7]} />
       <meshStandardMaterial
-        color="#ffb6c1"
+        color="#ffc0cb"
         emissive="#ff69b4"
-        emissiveIntensity={0.2}
+        emissiveIntensity={0.3}
         side={THREE.DoubleSide}
         transparent
-        opacity={0.8}
+        opacity={0.85}
       />
     </instancedMesh>
   );
