@@ -6,22 +6,22 @@ interface AudioFlowersProps {
   scrollProgress: number;
 }
 
+// Audio section at z = -250 to -280
 const audioFlowerPositions: [number, number, number][] = [
-  [-4, 1.5, -85],
-  [0, 1.8, -88],
-  [4, 1.5, -91],
+  [-5, 1.8, -255],
+  [-1.5, 2, -260],
+  [2, 1.8, -265],
+  [5, 2, -270],
 ];
 
-const flowerColors = ["#ff69b4", "#da70d6", "#ff1493"];
+const flowerColors = ["#ff69b4", "#da70d6", "#ff1493", "#ff85c0"];
 
 const GlowingFlower = ({
   position,
   color,
-  label,
 }: {
   position: [number, number, number];
   color: string;
-  label: string;
 }) => {
   const groupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
@@ -30,8 +30,8 @@ const GlowingFlower = ({
   useFrame((_, delta) => {
     if (!groupRef.current) return;
     timeRef.current += delta;
-    const pulseScale = hovered ? 1.3 : 1 + Math.sin(timeRef.current * 2) * 0.1;
-    groupRef.current.scale.setScalar(pulseScale);
+    const s = hovered ? 1.4 : 1 + Math.sin(timeRef.current * 1.5) * 0.08;
+    groupRef.current.scale.setScalar(s);
   });
 
   return (
@@ -42,48 +42,51 @@ const GlowingFlower = ({
       onPointerLeave={() => setHovered(false)}
     >
       {/* Stem */}
-      <mesh position={[0, -0.5, 0]}>
-        <cylinderGeometry args={[0.05, 0.07, 1.2, 6]} />
-        <meshStandardMaterial color="#2d5a27" />
+      <mesh position={[0, -0.6, 0]}>
+        <cylinderGeometry args={[0.04, 0.06, 1.4, 5]} />
+        <meshLambertMaterial color="#2d5a27" />
       </mesh>
 
-      {/* Glowing petals */}
-      {[0, 1, 2, 3, 4, 5].map((p) => (
-        <mesh
-          key={p}
-          position={[
-            Math.cos((p / 6) * Math.PI * 2) * 0.35,
-            0.15,
-            Math.sin((p / 6) * Math.PI * 2) * 0.35,
-          ]}
-        >
-          <sphereGeometry args={[0.18, 8, 8]} />
-          <meshStandardMaterial
-            color={color}
-            emissive={color}
-            emissiveIntensity={hovered ? 1.5 : 0.5}
-            transparent
-            opacity={0.85}
-          />
-        </mesh>
-      ))}
+      {/* Petals — organic arrangement */}
+      {[0, 1, 2, 3, 4, 5, 6].map((p) => {
+        const angle = (p / 7) * Math.PI * 2;
+        return (
+          <mesh
+            key={p}
+            position={[
+              Math.cos(angle) * 0.3,
+              0.15,
+              Math.sin(angle) * 0.3,
+            ]}
+            rotation={[0.5, angle, 0]}
+          >
+            <sphereGeometry args={[0.15, 6, 4]} />
+            <meshStandardMaterial
+              color={color}
+              emissive={color}
+              emissiveIntensity={hovered ? 2 : 0.4}
+              transparent
+              opacity={0.9}
+            />
+          </mesh>
+        );
+      })}
 
-      {/* Center orb */}
+      {/* Glowing center */}
       <mesh position={[0, 0.2, 0]}>
-        <sphereGeometry args={[0.15, 8, 8]} />
+        <sphereGeometry args={[0.12, 6, 6]} />
         <meshStandardMaterial
           color="#ffffff"
           emissive="#ffffff"
-          emissiveIntensity={hovered ? 2 : 0.5}
+          emissiveIntensity={hovered ? 3 : 0.6}
         />
       </mesh>
 
-      {/* Light */}
       <pointLight
         position={[0, 0.5, 0]}
-        intensity={hovered ? 3 : 0.8}
+        intensity={hovered ? 4 : 1}
         color={color}
-        distance={5}
+        distance={6}
       />
     </group>
   );
@@ -93,12 +96,7 @@ const AudioFlowers = ({ scrollProgress }: AudioFlowersProps) => {
   return (
     <group>
       {audioFlowerPositions.map((pos, i) => (
-        <GlowingFlower
-          key={i}
-          position={pos}
-          color={flowerColors[i]}
-          label={`Voice Note ${i + 1}`}
-        />
+        <GlowingFlower key={i} position={pos} color={flowerColors[i]} />
       ))}
     </group>
   );

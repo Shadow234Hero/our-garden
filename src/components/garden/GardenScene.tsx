@@ -10,11 +10,11 @@ const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
   return (
     <div className="fixed inset-0">
       <Canvas
-        camera={{ fov: 60, near: 0.1, far: 500, position: [0, 2.5, 0] }}
+        camera={{ fov: 55, near: 0.1, far: 500, position: [0, 3, 10] }}
         dpr={[1, 1.5]}
         performance={{ min: 0.5 }}
-        gl={{ 
-          antialias: true,
+        gl={{
+          antialias: false,
           powerPreference: "high-performance",
           stencil: false,
           depth: true,

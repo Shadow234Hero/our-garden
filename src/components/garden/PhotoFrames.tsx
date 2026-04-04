@@ -6,25 +6,36 @@ import photo1 from "@/assets/photo1.jpg";
 import photo2 from "@/assets/photo2.jpg";
 import photo3 from "@/assets/photo3.jpg";
 import photo4 from "@/assets/photo4.jpg";
+import photo5 from "@/assets/photo5.jpg";
+import photo6 from "@/assets/photo6.jpg";
+import photo7 from "@/assets/photo7.jpg";
+import photo8 from "@/assets/photo8.jpg";
+import photo9 from "@/assets/photo9.jpg";
+import photo10 from "@/assets/photo10.jpg";
 
 interface PhotoFramesProps {
   scrollProgress: number;
 }
 
+// Gallery section: z = -30 to -130, alternating left/right so camera sees them
 const photos = [
-  { src: photo1, pos: [5, 3, -15] as [number, number, number], caption: "My Forever Person" },
-  { src: photo2, pos: [-6, 2.8, -30] as [number, number, number], caption: "My Sunshine" },
-  { src: photo3, pos: [7, 3.5, -45] as [number, number, number], caption: "My Everything" },
-  { src: photo4, pos: [-5, 3, -58] as [number, number, number], caption: "My Queen" },
+  { src: photo1,  pos: [6, 3, -35]   as [number, number, number], rot: -0.3 },
+  { src: photo2,  pos: [-6, 3.2, -45] as [number, number, number], rot: 0.3 },
+  { src: photo3,  pos: [5, 2.8, -55]  as [number, number, number], rot: -0.25 },
+  { src: photo4,  pos: [-5.5, 3.5, -65] as [number, number, number], rot: 0.25 },
+  { src: photo5,  pos: [6.5, 3, -75]  as [number, number, number], rot: -0.35 },
+  { src: photo6,  pos: [-6, 2.8, -85] as [number, number, number], rot: 0.3 },
+  { src: photo7,  pos: [5.5, 3.2, -95] as [number, number, number], rot: -0.2 },
+  { src: photo8,  pos: [-5, 3, -105]  as [number, number, number], rot: 0.35 },
+  { src: photo9,  pos: [6, 3.5, -115] as [number, number, number], rot: -0.3 },
+  { src: photo10, pos: [-6, 3, -125]  as [number, number, number], rot: 0.25 },
 ];
 
-const PhotoFrame = ({ src, position }: { src: string; position: [number, number, number] }) => {
+const PhotoFrame = ({ src, position, rotY }: { src: string; position: [number, number, number]; rotY: number }) => {
   const groupRef = useRef<THREE.Group>(null);
   const texture = useLoader(TextureLoader, src);
-  const phaseRef = useRef(Math.random() * Math.PI * 2);
-  const timeRef = useRef(0);
+  const timeRef = useRef(Math.random() * 100);
 
-  // Make texture look good
   useMemo(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.minFilter = THREE.LinearFilter;
@@ -34,27 +45,34 @@ const PhotoFrame = ({ src, position }: { src: string; position: [number, number,
   useFrame((_, delta) => {
     if (!groupRef.current) return;
     timeRef.current += delta;
-    groupRef.current.position.y = position[1] + Math.sin(timeRef.current * 0.6 + phaseRef.current) * 0.2;
-    groupRef.current.rotation.y = Math.sin(timeRef.current * 0.25 + phaseRef.current) * 0.08;
+    // Gentle floating
+    groupRef.current.position.y = position[1] + Math.sin(timeRef.current * 0.5) * 0.15;
   });
 
   return (
-    <group ref={groupRef} position={position}>
-      {/* White mat/border */}
+    <group ref={groupRef} position={position} rotation={[0, rotY, 0]}>
+      {/* Ornate frame - dark wood */}
+      <mesh position={[0, 0, -0.06]}>
+        <boxGeometry args={[3.2, 4.2, 0.1]} />
+        <meshLambertMaterial color="#3a2010" />
+      </mesh>
+      {/* Gold inner edge */}
       <mesh position={[0, 0, -0.03]}>
-        <boxGeometry args={[2.8, 3.8, 0.06]} />
-        <meshStandardMaterial color="#fff8f0" roughness={0.3} />
+        <boxGeometry args={[2.9, 3.9, 0.06]} />
+        <meshStandardMaterial color="#c9a043" metalness={0.6} roughness={0.3} />
       </mesh>
-      {/* Gold frame edge */}
-      <mesh position={[0, 0, -0.05]}>
-        <boxGeometry args={[3.0, 4.0, 0.04]} />
-        <meshStandardMaterial color="#d4a843" metalness={0.7} roughness={0.25} />
+      {/* White mat */}
+      <mesh position={[0, 0, -0.01]}>
+        <boxGeometry args={[2.7, 3.7, 0.04]} />
+        <meshLambertMaterial color="#fff8f0" />
       </mesh>
-      {/* Photo - well lit */}
-      <mesh position={[0, 0, 0.01]}>
+      {/* Photo */}
+      <mesh position={[0, 0, 0.02]}>
         <planeGeometry args={[2.4, 3.4]} />
         <meshBasicMaterial map={texture} />
       </mesh>
+      {/* Subtle light to illuminate each photo */}
+      <pointLight position={[0, 1, 1.5]} intensity={0.5} color="#fff0d4" distance={6} />
     </group>
   );
 };
@@ -63,7 +81,7 @@ const PhotoFrames = ({ scrollProgress }: PhotoFramesProps) => {
   return (
     <group>
       {photos.map((p, i) => (
-        <PhotoFrame key={i} src={p.src} position={p.pos} />
+        <PhotoFrame key={i} src={p.src} position={p.pos} rotY={p.rot} />
       ))}
     </group>
   );
