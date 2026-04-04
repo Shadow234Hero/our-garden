@@ -28,29 +28,29 @@ const LetterPanel = ({ scrollProgress }: LetterPanelProps) => {
   const groupRef = useRef<THREE.Group>(null);
   const glassRef = useRef<THREE.Mesh>(null);
 
-  const panelPos: [number, number, number] = [0, 3, -70];
-  const visible = scrollProgress > 0.45 && scrollProgress < 0.75;
+  // Letter section at z = -200 to -230
+  const panelPos: [number, number, number] = [0, 3.5, -215];
+  const visible = scrollProgress > 0.5 && scrollProgress < 0.65;
 
   useFrame((_, delta) => {
-    if (!groupRef.current || !glassRef.current) return;
-    const targetOpacity = visible ? 0.15 : 0;
+    if (!glassRef.current) return;
     const mat = glassRef.current.material as THREE.MeshPhysicalMaterial;
-    mat.opacity = THREE.MathUtils.lerp(mat.opacity, visible ? 0.25 : 0, delta * 2);
+    mat.opacity = THREE.MathUtils.lerp(mat.opacity, visible ? 0.3 : 0, delta * 3);
   });
 
   return (
     <group ref={groupRef} position={panelPos}>
-      {/* Glass panel */}
+      {/* Frosted glass panel */}
       <mesh ref={glassRef}>
-        <planeGeometry args={[8, 10]} />
+        <planeGeometry args={[9, 11]} />
         <meshPhysicalMaterial
           color="#ffffff"
           transparent
-          opacity={0.2}
-          roughness={0.1}
-          metalness={0.1}
-          transmission={0.6}
-          thickness={0.5}
+          opacity={0.25}
+          roughness={0.05}
+          metalness={0}
+          transmission={0.7}
+          thickness={0.3}
         />
       </mesh>
 
@@ -58,20 +58,21 @@ const LetterPanel = ({ scrollProgress }: LetterPanelProps) => {
       {letterLines.map((line, i) => (
         <Text
           key={i}
-          position={[0, 3.5 - i * 0.55, 0.1]}
-          fontSize={i === 0 ? 0.4 : 0.3}
+          position={[0, 4 - i * 0.6, 0.1]}
+          fontSize={i === 0 ? 0.45 : 0.32}
           color={i === 0 ? "#ff69b4" : "#ffffff"}
           anchorX="center"
           anchorY="middle"
           font={undefined}
-          maxWidth={6}
+          maxWidth={7}
         >
           {line}
         </Text>
       ))}
 
-      {/* Border glow */}
-      <pointLight position={[0, 0, 2]} intensity={0.8} color="#ff69b4" distance={8} />
+      {/* Warm glow behind panel */}
+      <pointLight position={[0, 0, 3]} intensity={1} color="#ff69b4" distance={12} />
+      <pointLight position={[0, 0, -2]} intensity={0.5} color="#ffb6c1" distance={8} />
     </group>
   );
 };
