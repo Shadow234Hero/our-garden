@@ -86,7 +86,7 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
         color="#fff0d4"
       />
       <hemisphereLight args={["#87ceeb", "#3a7a2e", 0.7]} />
-      <fog attach="fog" args={["#dce8f0", 60, 250]} />
+      <fog attach="fog" args={["#dce8f0", 80, 420]} />
 
       {/* Ground - large lush plane */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, -TOTAL_LENGTH / 2]} receiveShadow>
