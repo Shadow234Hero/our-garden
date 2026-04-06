@@ -1,6 +1,44 @@
 import { useRef, useMemo, useEffect } from "react";
 import * as THREE from "three";
 
+/**
+ * Creates a curved petal-shaped geometry (teardrop/oval, thin & organic)
+ */
+const createPetalGeometry = () => {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.25, 0.15, 0.3, 0.55, 0, 1);
+  shape.bezierCurveTo(-0.3, 0.55, -0.25, 0.15, 0, 0);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.04,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.02,
+    bevelSegments: 1,
+    curveSegments: 5,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0, 0);
+  return geo;
+};
+
+/**
+ * Creates a small leaf geometry for stems
+ */
+const createLeafGeometry = () => {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.12, 0.08, 0.15, 0.3, 0, 0.5);
+  shape.bezierCurveTo(-0.15, 0.3, -0.12, 0.08, 0, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.02,
+    bevelEnabled: false,
+    curveSegments: 4,
+  });
+  return geo;
+};
+
 interface FlowerClusterProps {
   count: number;
   petalColor: string;
@@ -11,7 +49,7 @@ interface FlowerClusterProps {
   spread: number;
   heightRange: [number, number];
   totalLength: number;
-  nearPath?: boolean; // place some flowers very close to the path
+  nearPath?: boolean;
 }
 
 const FlowerCluster = ({
@@ -21,51 +59,66 @@ const FlowerCluster = ({
   const stemRef = useRef<THREE.InstancedMesh>(null);
   const petalRef = useRef<THREE.InstancedMesh>(null);
   const centerRef = useRef<THREE.InstancedMesh>(null);
+  const leafRef = useRef<THREE.InstancedMesh>(null);
+
+  const petalGeo = useMemo(() => createPetalGeometry(), []);
+  const leafGeo = useMemo(() => createLeafGeometry(), []);
 
   const data = useMemo(() => {
     const dummy = new THREE.Object3D();
     const stemM: THREE.Matrix4[] = [];
     const petalM: THREE.Matrix4[] = [];
     const centerM: THREE.Matrix4[] = [];
+    const leafM: THREE.Matrix4[] = [];
 
     for (let i = 0; i < count; i++) {
       const side = Math.random() > 0.5 ? 1 : -1;
-      // Place flowers close to path so camera can see them!
-      const minDist = nearPath ? 1.8 : 2.5;
+      const minDist = nearPath ? 1.5 : 3;
       const x = side * (minDist + Math.random() * spread);
       const z = -Math.random() * totalLength;
       const h = heightRange[0] + Math.random() * (heightRange[1] - heightRange[0]);
+      const flowerRot = Math.random() * Math.PI * 2;
 
-      // Stem
+      // Stem — tapered cylinder
       dummy.position.set(x, h * 0.35, z);
-      dummy.scale.set(0.025, h * 0.7, 0.025);
-      dummy.rotation.set(0, 0, (Math.random() - 0.5) * 0.1);
+      dummy.scale.set(0.02, h * 0.7, 0.02);
+      dummy.rotation.set(0, 0, (Math.random() - 0.5) * 0.08);
       dummy.updateMatrix();
       stemM.push(dummy.matrix.clone());
 
-      // Center
+      // Leaf on stem
+      const leafSide = Math.random() > 0.5 ? 1 : -1;
+      dummy.position.set(x + leafSide * 0.06, h * 0.3, z);
+      dummy.scale.set(0.15, 0.15, 0.15);
+      dummy.rotation.set(0.2, flowerRot, leafSide * 0.8);
+      dummy.updateMatrix();
+      leafM.push(dummy.matrix.clone());
+
+      // Center — slightly raised sphere
       dummy.position.set(x, h * 0.72, z);
-      dummy.scale.setScalar(petalSize * 0.4);
-      dummy.rotation.set(-0.2, Math.random() * Math.PI, 0);
+      dummy.scale.setScalar(petalSize * 0.35);
+      dummy.rotation.set(-0.15, flowerRot, 0);
       dummy.updateMatrix();
       centerM.push(dummy.matrix.clone());
 
-      // Petals
+      // Petals — real petal shapes radiating out, tilted naturally
       for (let p = 0; p < petalCount; p++) {
-        const angle = (p / petalCount) * Math.PI * 2 + Math.random() * 0.15;
-        const tilt = 0.35 + Math.random() * 0.3;
+        const angle = (p / petalCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+        const tiltAngle = 0.3 + Math.random() * 0.4;
+        const dist = petalSize * 0.35;
+
         dummy.position.set(
-          x + Math.cos(angle) * petalSize * 0.5,
-          h * 0.7,
-          z + Math.sin(angle) * petalSize * 0.5
+          x + Math.cos(angle) * dist,
+          h * 0.70 + Math.sin(tiltAngle) * 0.02,
+          z + Math.sin(angle) * dist,
         );
-        dummy.scale.set(petalSize * 0.45, petalSize * 0.18, petalSize * 0.6);
-        dummy.rotation.set(tilt, angle, 0);
+        dummy.scale.set(petalSize * 0.7, petalSize * 0.7, petalSize * 0.8);
+        dummy.rotation.set(tiltAngle, angle, 0);
         dummy.updateMatrix();
         petalM.push(dummy.matrix.clone());
       }
     }
-    return { stemM, petalM, centerM };
+    return { stemM, petalM, centerM, leafM };
   }, [count, spread, heightRange, totalLength, petalSize, petalCount, nearPath]);
 
   useEffect(() => {
@@ -81,27 +134,47 @@ const FlowerCluster = ({
       data.centerM.forEach((m, i) => centerRef.current!.setMatrixAt(i, m));
       centerRef.current.instanceMatrix.needsUpdate = true;
     }
+    if (leafRef.current) {
+      data.leafM.forEach((m, i) => leafRef.current!.setMatrixAt(i, m));
+      leafRef.current.instanceMatrix.needsUpdate = true;
+    }
   }, [data]);
 
   return (
     <group>
+      {/* Stems */}
       <instancedMesh ref={stemRef} args={[undefined, undefined, count]} frustumCulled={false}>
-        <cylinderGeometry args={[0.5, 0.8, 1, 4]} />
-        <meshLambertMaterial color="#3a7a2e" />
+        <cylinderGeometry args={[0.3, 0.5, 1, 5]} />
+        <meshPhongMaterial color="#2d6b1e" shininess={10} />
       </instancedMesh>
 
-      <instancedMesh ref={petalRef} args={[undefined, undefined, count * petalCount]} frustumCulled={false}>
-        <sphereGeometry args={[1, 6, 4]} />
-        <meshLambertMaterial
+      {/* Leaves on stems */}
+      <instancedMesh ref={leafRef} args={[leafGeo, undefined, count]} frustumCulled={false}>
+        <meshPhongMaterial color="#3a8a28" shininess={15} side={THREE.DoubleSide} />
+      </instancedMesh>
+
+      {/* Petals — custom curved petal shape */}
+      <instancedMesh ref={petalRef} args={[petalGeo, undefined, count * petalCount]} frustumCulled={false}>
+        <meshPhongMaterial
           color={petalColor}
           emissive={emissiveColor}
-          emissiveIntensity={0.1}
+          emissiveIntensity={0.08}
+          shininess={40}
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.95}
         />
       </instancedMesh>
 
+      {/* Centers */}
       <instancedMesh ref={centerRef} args={[undefined, undefined, count]} frustumCulled={false}>
-        <sphereGeometry args={[1, 6, 4]} />
-        <meshLambertMaterial color={centerColor} emissive={centerColor} emissiveIntensity={0.2} />
+        <sphereGeometry args={[1, 8, 6]} />
+        <meshPhongMaterial
+          color={centerColor}
+          emissive={centerColor}
+          emissiveIntensity={0.15}
+          shininess={60}
+        />
       </instancedMesh>
     </group>
   );
@@ -114,14 +187,14 @@ interface FlowersProps {
 const Flowers = ({ totalLength }: FlowersProps) => {
   return (
     <group>
-      {/* Daisies — LOTS, right along the path so you see them */}
+      {/* Daisies — primary focus, lots near the path */}
       <FlowerCluster
-        count={800}
-        petalColor="#fffef5"
+        count={700}
+        petalColor="#fffef0"
         centerColor="#ffd700"
-        emissiveColor="#ffe4b5"
+        emissiveColor="#fff5c0"
         petalSize={0.18}
-        petalCount={8}
+        petalCount={12}
         spread={8}
         heightRange={[0.25, 0.5]}
         totalLength={totalLength}
@@ -129,51 +202,63 @@ const Flowers = ({ totalLength }: FlowersProps) => {
       />
       {/* More daisies further out */}
       <FlowerCluster
-        count={400}
+        count={300}
         petalColor="#fff8f0"
         centerColor="#ffcc00"
-        emissiveColor="#ffe4b5"
-        petalSize={0.15}
-        petalCount={7}
+        emissiveColor="#fff0b0"
+        petalSize={0.14}
+        petalCount={10}
         spread={18}
         heightRange={[0.3, 0.55]}
         totalLength={totalLength}
       />
-      {/* Roses — near path */}
+      {/* Roses — lush, layered petals */}
       <FlowerCluster
-        count={350}
-        petalColor="#ff6b81"
-        centerColor="#ff1a4b"
-        emissiveColor="#ff69b4"
-        petalSize={0.2}
-        petalCount={10}
+        count={250}
+        petalColor="#e8475f"
+        centerColor="#c41040"
+        emissiveColor="#ff6080"
+        petalSize={0.18}
+        petalCount={14}
         spread={10}
-        heightRange={[0.35, 0.7]}
+        heightRange={[0.35, 0.65]}
         totalLength={totalLength}
         nearPath
       />
-      {/* Sunflowers — tall, visible */}
+      {/* Pink roses */}
       <FlowerCluster
-        count={120}
-        petalColor="#ffd700"
-        centerColor="#5a3a1a"
-        emissiveColor="#ffb347"
-        petalSize={0.3}
+        count={150}
+        petalColor="#f5a0b8"
+        centerColor="#e06090"
+        emissiveColor="#ffc0d0"
+        petalSize={0.16}
         petalCount={12}
         spread={12}
-        heightRange={[0.8, 1.5]}
+        heightRange={[0.3, 0.6]}
         totalLength={totalLength}
       />
-      {/* Lilies */}
+      {/* Sunflowers — tall and proud */}
       <FlowerCluster
-        count={250}
-        petalColor="#e8d0f0"
-        centerColor="#da70d6"
-        emissiveColor="#dda0dd"
+        count={80}
+        petalColor="#ffc520"
+        centerColor="#4a2e0a"
+        emissiveColor="#ffb020"
+        petalSize={0.32}
+        petalCount={16}
+        spread={14}
+        heightRange={[0.9, 1.6]}
+        totalLength={totalLength}
+      />
+      {/* Lilies — elegant */}
+      <FlowerCluster
+        count={180}
+        petalColor="#e8d0f5"
+        centerColor="#c070d0"
+        emissiveColor="#dda0e0"
         petalSize={0.2}
-        petalCount={5}
+        petalCount={6}
         spread={12}
-        heightRange={[0.3, 0.6]}
+        heightRange={[0.35, 0.65]}
         totalLength={totalLength}
         nearPath
       />
