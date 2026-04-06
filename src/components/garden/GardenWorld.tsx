@@ -118,6 +118,9 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
       <LetterPanel scrollProgress={scrollProgress} />
       <AudioFlowers scrollProgress={scrollProgress} />
       <ParticleHeart scrollProgress={scrollProgress} />
+      <SkyElements />
+      <Animals />
+      <Pond />
     </>
   );
 };
