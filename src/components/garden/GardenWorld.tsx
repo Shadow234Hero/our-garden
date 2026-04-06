@@ -10,6 +10,9 @@ import LetterPanel from "./LetterPanel";
 import AudioFlowers from "./AudioFlowers";
 import ParticleHeart from "./ParticleHeart";
 import Trees from "./Trees";
+import SkyElements from "./SkyElements";
+import Animals from "./Animals";
+import Pond from "./Pond";
 
 interface GardenWorldProps {
   scrollProgress: number;
@@ -115,6 +118,9 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
       <LetterPanel scrollProgress={scrollProgress} />
       <AudioFlowers scrollProgress={scrollProgress} />
       <ParticleHeart scrollProgress={scrollProgress} />
+      <SkyElements />
+      <Animals />
+      <Pond />
     </>
   );
 };
