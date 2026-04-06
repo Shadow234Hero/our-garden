@@ -2,7 +2,33 @@ import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const GRASS_COUNT = 4000;
+const GRASS_COUNT = 5000;
+
+/**
+ * Creates a thin triangular grass blade geometry — 
+ * much more realistic than box geometry
+ */
+const createGrassBladeGeometry = () => {
+  const geo = new THREE.BufferGeometry();
+  // A thin triangle strip: base is wide, tip is narrow and offset
+  const vertices = new Float32Array([
+    // Triangle 1
+    -0.5, 0, 0,    // bottom-left
+     0.5, 0, 0,    // bottom-right
+     0.15, 1, 0.1, // top-right (slightly offset for curve)
+    // Triangle 2
+    -0.5, 0, 0,
+     0.15, 1, 0.1,
+    -0.1, 1, 0.05, // top-left
+  ]);
+  const normals = new Float32Array([
+    0, 0, 1,  0, 0, 1,  0, 0.3, 1,
+    0, 0, 1,  0, 0.3, 1,  0, 0.3, 1,
+  ]);
+  geo.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  return geo;
+};
 
 const vertexShader = `
   uniform float uTime;
@@ -13,16 +39,15 @@ const vertexShader = `
   
   void main() {
     vec3 pos = position;
-    // Organic sway — different frequencies for a natural look
-    float sway = sin(uTime * 1.2 + aPhase) * 0.08 * pos.y;
-    sway += sin(uTime * 2.1 + aPhase * 1.7) * 0.04 * pos.y;
+    // Organic sway — gentle wind
+    float sway = sin(uTime * 1.5 + aPhase) * 0.12 * pos.y;
+    sway += sin(uTime * 2.5 + aPhase * 1.6) * 0.05 * pos.y;
     pos.x += sway;
-    pos.z += sway * 0.3;
+    pos.z += sway * 0.4;
     vHeight = pos.y * aScale;
     
     vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(pos, 1.0);
-    // Distance fade for performance
-    vFade = smoothstep(200.0, 80.0, -mvPosition.z);
+    vFade = smoothstep(220.0, 60.0, -mvPosition.z);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -32,12 +57,14 @@ const fragmentShader = `
   varying float vFade;
   
   void main() {
-    // Rich multi-tone green
-    vec3 base = mix(vec3(0.18, 0.42, 0.12), vec3(0.35, 0.65, 0.18), vHeight * 1.8);
-    base = mix(base, vec3(0.5, 0.78, 0.28), smoothstep(0.4, 1.0, vHeight));
-    // Slight yellow tips
-    base = mix(base, vec3(0.6, 0.75, 0.2), smoothstep(0.7, 1.0, vHeight) * 0.3);
+    // Rich anime-style greens with warm highlights
+    vec3 base = mix(vec3(0.15, 0.40, 0.10), vec3(0.30, 0.62, 0.15), vHeight * 1.5);
+    // Golden-green tips for sunlit look
+    base = mix(base, vec3(0.50, 0.72, 0.20), smoothstep(0.5, 1.0, vHeight));
+    // Slight warm yellow at very tips
+    base = mix(base, vec3(0.65, 0.78, 0.30), smoothstep(0.8, 1.0, vHeight) * 0.4);
     gl_FragColor = vec4(base, vFade);
+    if (gl_FragColor.a < 0.01) discard;
   }
 `;
 
@@ -49,6 +76,8 @@ const GrassField = ({ totalLength }: GrassFieldProps) => {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const materialRef = useRef<THREE.ShaderMaterial>(null);
 
+  const bladeGeo = useMemo(() => createGrassBladeGeometry(), []);
+
   const { phases, scales, matrices } = useMemo(() => {
     const matrices: THREE.Matrix4[] = [];
     const phases = new Float32Array(GRASS_COUNT);
@@ -56,13 +85,17 @@ const GrassField = ({ totalLength }: GrassFieldProps) => {
     const dummy = new THREE.Object3D();
 
     for (let i = 0; i < GRASS_COUNT; i++) {
-      const x = (Math.random() - 0.5) * 100;
+      const x = (Math.random() - 0.5) * 120;
       const z = -Math.random() * totalLength;
-      const s = 0.3 + Math.random() * 0.7;
+      const s = 0.25 + Math.random() * 0.6;
 
-      dummy.position.set(x, s * 0.25, z);
-      dummy.scale.set(0.03, s * 0.5, 0.03);
-      dummy.rotation.set(0, Math.random() * Math.PI, 0);
+      dummy.position.set(x, 0, z);
+      dummy.scale.set(0.06 + Math.random() * 0.04, s * 0.5, 0.04);
+      dummy.rotation.set(
+        (Math.random() - 0.5) * 0.15,
+        Math.random() * Math.PI,
+        (Math.random() - 0.5) * 0.1
+      );
       dummy.updateMatrix();
       matrices.push(dummy.matrix.clone());
       phases[i] = Math.random() * Math.PI * 2;
@@ -72,6 +105,13 @@ const GrassField = ({ totalLength }: GrassFieldProps) => {
   }, [totalLength]);
 
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+
+  const geo = useMemo(() => {
+    const g = bladeGeo.clone();
+    g.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phases, 1));
+    g.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
+    return g;
+  }, [bladeGeo, phases, scales]);
 
   useFrame((_, delta) => {
     if (materialRef.current) {
@@ -84,13 +124,6 @@ const GrassField = ({ totalLength }: GrassFieldProps) => {
     }
   });
 
-  const geo = useMemo(() => {
-    const g = new THREE.BoxGeometry(1, 1, 1);
-    g.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phases, 1));
-    g.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 1));
-    return g;
-  }, [phases, scales]);
-
   return (
     <instancedMesh ref={meshRef} args={[geo, undefined, GRASS_COUNT]} frustumCulled={false}>
       <shaderMaterial
@@ -99,6 +132,7 @@ const GrassField = ({ totalLength }: GrassFieldProps) => {
         fragmentShader={fragmentShader}
         uniforms={uniforms}
         transparent
+        side={THREE.DoubleSide}
       />
     </instancedMesh>
   );
