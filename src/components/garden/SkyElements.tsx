@@ -12,8 +12,8 @@ function mulberry32(a: number) {
   };
 }
 
-/* ═══════════════ CLOUDS ═══════════════ */
-const CLOUD_COUNT = 28;
+/* ═══════════════ VOLUMETRIC CLOUDS ═══════════════ */
+const CLOUD_COUNT = 35;
 
 const CloudLayer = () => {
   const ref = useRef<THREE.Group>(null);
@@ -21,17 +21,18 @@ const CloudLayer = () => {
 
   const clouds = useMemo(() => {
     return Array.from({ length: CLOUD_COUNT }, () => {
-      const x = (rng() - 0.5) * 300;
-      const y = 45 + rng() * 35;
+      const x = (rng() - 0.5) * 350;
+      const y = 40 + rng() * 40;
       const z = -rng() * 420;
-      const scale = 3 + rng() * 6;
-      const speed = 0.3 + rng() * 0.5;
-      // Each cloud = cluster of 3-5 puffs
-      const puffs = Array.from({ length: 3 + Math.floor(rng() * 3) }, () => ({
-        ox: (rng() - 0.5) * scale * 0.8,
-        oy: (rng() - 0.5) * scale * 0.2,
-        oz: (rng() - 0.5) * scale * 0.5,
-        s: scale * (0.5 + rng() * 0.6),
+      const scale = 4 + rng() * 8;
+      const speed = 0.2 + rng() * 0.4;
+      // Each cloud = cluster of 5-8 puffs for volumetric look
+      const puffCount = 5 + Math.floor(rng() * 4);
+      const puffs = Array.from({ length: puffCount }, () => ({
+        ox: (rng() - 0.5) * scale * 1.2,
+        oy: (rng() - 0.3) * scale * 0.3,
+        oz: (rng() - 0.5) * scale * 0.6,
+        s: scale * (0.4 + rng() * 0.5),
       }));
       return { x, y, z, speed, puffs };
     });
@@ -41,7 +42,7 @@ const CloudLayer = () => {
     if (!ref.current) return;
     ref.current.children.forEach((group, i) => {
       group.position.x += clouds[i].speed * delta;
-      if (group.position.x > 180) group.position.x = -180;
+      if (group.position.x > 200) group.position.x = -200;
     });
   });
 
@@ -51,10 +52,15 @@ const CloudLayer = () => {
         <group key={i} position={[c.x, c.y, c.z]}>
           {c.puffs.map((p, j) => (
             <mesh key={j} position={[p.ox, p.oy, p.oz]}>
-              <sphereGeometry args={[p.s, 8, 6]} />
-              <meshLambertMaterial color="#ffffff" transparent opacity={0.7} />
+              <sphereGeometry args={[p.s, 12, 8]} />
+              <meshLambertMaterial color="#ffffff" transparent opacity={0.55} />
             </mesh>
           ))}
+          {/* Bottom shadow layer for depth */}
+          <mesh position={[0, -c.puffs[0].s * 0.3, 0]}>
+            <sphereGeometry args={[c.puffs[0].s * 1.1, 10, 6]} />
+            <meshLambertMaterial color="#d0d8e0" transparent opacity={0.25} />
+          </mesh>
         </group>
       ))}
     </group>
@@ -62,7 +68,7 @@ const CloudLayer = () => {
 };
 
 /* ═══════════════ BIRDS ═══════════════ */
-const BIRD_COUNT = 18;
+const BIRD_COUNT = 22;
 
 const Birds = () => {
   const ref = useRef<THREE.Group>(null);
@@ -70,13 +76,13 @@ const Birds = () => {
 
   const birds = useMemo(() => {
     return Array.from({ length: BIRD_COUNT }, () => ({
-      x: (rng() - 0.5) * 120,
-      y: 20 + rng() * 30,
-      z: -rng() * 400,
+      x: (rng() - 0.5) * 140,
+      y: 18 + rng() * 35,
+      z: -rng() * 420,
       speed: 2 + rng() * 3,
       wingPhase: rng() * Math.PI * 2,
-      circleR: 10 + rng() * 20,
-      circleSpeed: 0.15 + rng() * 0.2,
+      circleR: 10 + rng() * 25,
+      circleSpeed: 0.12 + rng() * 0.18,
     }));
   }, [rng]);
 
@@ -86,17 +92,12 @@ const Birds = () => {
     if (!ref.current) return;
     timeRef.current += delta;
     const t = timeRef.current;
-
     ref.current.children.forEach((group, i) => {
       const b = birds[i];
-      // Circular soaring pattern
       group.position.x = b.x + Math.cos(t * b.circleSpeed) * b.circleR;
       group.position.z = b.z + Math.sin(t * b.circleSpeed) * b.circleR;
       group.position.y = b.y + Math.sin(t * 0.5 + b.wingPhase) * 2;
-      // Face direction of movement
       group.rotation.y = -t * b.circleSpeed + Math.PI / 2;
-
-      // Wing flap — children 0 = left wing, 1 = right wing
       const wingAngle = Math.sin(t * 6 + b.wingPhase) * 0.4;
       if (group.children[0]) group.children[0].rotation.z = wingAngle;
       if (group.children[1]) group.children[1].rotation.z = -wingAngle;
@@ -107,17 +108,14 @@ const Birds = () => {
     <group ref={ref}>
       {birds.map((_, i) => (
         <group key={i}>
-          {/* Left wing */}
-          <mesh position={[-0.15, 0, 0]} rotation={[0, 0, 0]}>
+          <mesh position={[-0.15, 0, 0]}>
             <planeGeometry args={[0.4, 0.12]} />
             <meshLambertMaterial color="#1a1a2e" side={THREE.DoubleSide} />
           </mesh>
-          {/* Right wing */}
-          <mesh position={[0.15, 0, 0]} rotation={[0, 0, 0]}>
+          <mesh position={[0.15, 0, 0]}>
             <planeGeometry args={[0.4, 0.12]} />
             <meshLambertMaterial color="#1a1a2e" side={THREE.DoubleSide} />
           </mesh>
-          {/* Body */}
           <mesh>
             <sphereGeometry args={[0.06, 4, 3]} />
             <meshLambertMaterial color="#222" />
@@ -128,20 +126,52 @@ const Birds = () => {
   );
 };
 
-/* ═══════════════ SUN GLOW ═══════════════ */
+/* ═══════════════ SUN — Large, warm, with rays ═══════════════ */
 const SunGlow = () => {
+  const raysRef = useRef<THREE.Group>(null);
+  const timeRef = useRef(0);
+
+  useFrame((_, delta) => {
+    if (!raysRef.current) return;
+    timeRef.current += delta;
+    raysRef.current.rotation.z = timeRef.current * 0.02;
+  });
+
   return (
-    <group position={[150, 80, -100]}>
+    <group position={[120, 75, -150]}>
+      {/* Core sun */}
       <mesh>
-        <sphereGeometry args={[8, 16, 16]} />
-        <meshBasicMaterial color="#fff8e0" transparent opacity={0.9} />
+        <sphereGeometry args={[10, 20, 20]} />
+        <meshBasicMaterial color="#fff8dc" />
       </mesh>
-      {/* Glow halo */}
+      {/* Inner glow */}
       <mesh>
         <sphereGeometry args={[14, 16, 16]} />
-        <meshBasicMaterial color="#ffedba" transparent opacity={0.15} />
+        <meshBasicMaterial color="#fff3b0" transparent opacity={0.4} />
       </mesh>
-      <pointLight intensity={0.5} color="#fff0c0" distance={300} />
+      {/* Outer glow halo */}
+      <mesh>
+        <sphereGeometry args={[22, 16, 16]} />
+        <meshBasicMaterial color="#ffedba" transparent opacity={0.12} />
+      </mesh>
+      {/* Large atmospheric glow */}
+      <mesh>
+        <sphereGeometry args={[35, 12, 12]} />
+        <meshBasicMaterial color="#ffe4a0" transparent opacity={0.06} />
+      </mesh>
+      {/* Rotating sun rays */}
+      <group ref={raysRef}>
+        {Array.from({ length: 12 }, (_, i) => {
+          const angle = (i / 12) * Math.PI * 2;
+          return (
+            <mesh key={i} position={[Math.cos(angle) * 18, Math.sin(angle) * 18, 0]} rotation={[0, 0, angle]}>
+              <planeGeometry args={[1.5, 12]} />
+              <meshBasicMaterial color="#fff8c0" transparent opacity={0.08} side={THREE.DoubleSide} />
+            </mesh>
+          );
+        })}
+      </group>
+      <pointLight intensity={0.8} color="#fff0c0" distance={400} />
     </group>
   );
 };
