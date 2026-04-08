@@ -11,12 +11,26 @@ function mulberry32(a: number) {
   };
 }
 
-/** Curved petal shape (teardrop) */
+/** Curved petal shape (teardrop) — for roses */
 const createPetalGeometry = () => {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.25, 0.15, 0.3, 0.55, 0, 1);
-  shape.bezierCurveTo(-0.3, 0.55, -0.25, 0.15, 0, 0);
+  shape.bezierCurveTo(0.3, 0.18, 0.35, 0.6, 0, 1.1);
+  shape.bezierCurveTo(-0.35, 0.6, -0.3, 0.18, 0, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.05, bevelEnabled: true, bevelThickness: 0.02,
+    bevelSize: 0.025, bevelSegments: 2, curveSegments: 6,
+  });
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+};
+
+/** Round petal for daisies — wider and rounder */
+const createRoundPetalGeometry = () => {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.22, 0.12, 0.28, 0.65, 0, 1.0);
+  shape.bezierCurveTo(-0.28, 0.65, -0.22, 0.12, 0, 0);
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: 0.04, bevelEnabled: true, bevelThickness: 0.015,
     bevelSize: 0.02, bevelSegments: 1, curveSegments: 5,
@@ -25,28 +39,14 @@ const createPetalGeometry = () => {
   return geo;
 };
 
-/** Round petal for daisies */
-const createRoundPetalGeometry = () => {
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.18, 0.1, 0.22, 0.6, 0, 0.9);
-  shape.bezierCurveTo(-0.22, 0.6, -0.18, 0.1, 0, 0);
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.03, bevelEnabled: true, bevelThickness: 0.01,
-    bevelSize: 0.015, bevelSegments: 1, curveSegments: 4,
-  });
-  geo.rotateX(-Math.PI / 2);
-  return geo;
-};
-
-/** Leaf geometry */
+/** Leaf geometry — larger */
 const createLeafGeometry = () => {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.12, 0.08, 0.15, 0.3, 0, 0.5);
-  shape.bezierCurveTo(-0.15, 0.3, -0.12, 0.08, 0, 0);
+  shape.bezierCurveTo(0.15, 0.1, 0.2, 0.35, 0, 0.6);
+  shape.bezierCurveTo(-0.2, 0.35, -0.15, 0.1, 0, 0);
   return new THREE.ExtrudeGeometry(shape, {
-    depth: 0.02, bevelEnabled: false, curveSegments: 4,
+    depth: 0.025, bevelEnabled: false, curveSegments: 4,
   });
 };
 
@@ -87,45 +87,45 @@ const FlowerCluster = ({
 
     for (let i = 0; i < count; i++) {
       const side = rng() > 0.5 ? 1 : -1;
-      const minDist = nearPath ? 1.2 : 3;
+      const minDist = nearPath ? 1.0 : 2.5;
       const x = side * (minDist + rng() * spread);
       const z = -rng() * totalLength;
       const h = heightRange[0] + rng() * (heightRange[1] - heightRange[0]);
       const flowerRot = rng() * Math.PI * 2;
 
-      // Stem
-      dummy.position.set(x, h * 0.35, z);
-      dummy.scale.set(0.02, h * 0.7, 0.02);
-      dummy.rotation.set(0, 0, (rng() - 0.5) * 0.08);
+      // Stem — thicker, visible
+      dummy.position.set(x, h * 0.4, z);
+      dummy.scale.set(0.04, h * 0.8, 0.04);
+      dummy.rotation.set(0, 0, (rng() - 0.5) * 0.06);
       dummy.updateMatrix();
       stemM.push(dummy.matrix.clone());
 
-      // Leaf on stem
+      // Leaf on stem — bigger
       const leafSide = rng() > 0.5 ? 1 : -1;
-      dummy.position.set(x + leafSide * 0.06, h * 0.3, z);
-      dummy.scale.set(0.15, 0.15, 0.15);
-      dummy.rotation.set(0.2, flowerRot, leafSide * 0.8);
+      dummy.position.set(x + leafSide * 0.1, h * 0.35, z);
+      dummy.scale.set(0.25, 0.25, 0.25);
+      dummy.rotation.set(0.2, flowerRot, leafSide * 0.7);
       dummy.updateMatrix();
       leafM.push(dummy.matrix.clone());
 
-      // Center
-      dummy.position.set(x, h * 0.72, z);
-      dummy.scale.setScalar(petalSize * 0.35);
-      dummy.rotation.set(-0.15, flowerRot, 0);
+      // Center — bigger golden dome
+      dummy.position.set(x, h * 0.82, z);
+      dummy.scale.setScalar(petalSize * 0.4);
+      dummy.rotation.set(-0.1, flowerRot, 0);
       dummy.updateMatrix();
       centerM.push(dummy.matrix.clone());
 
-      // Petals
+      // Petals — larger, more spread
       for (let p = 0; p < petalCount; p++) {
-        const angle = (p / petalCount) * Math.PI * 2 + (rng() - 0.5) * 0.15;
-        const tiltAngle = 0.3 + rng() * 0.4;
-        const dist = petalSize * 0.35;
+        const angle = (p / petalCount) * Math.PI * 2 + (rng() - 0.5) * 0.12;
+        const tiltAngle = 0.25 + rng() * 0.35;
+        const dist = petalSize * 0.4;
         dummy.position.set(
           x + Math.cos(angle) * dist,
-          h * 0.70 + Math.sin(tiltAngle) * 0.02,
+          h * 0.80 + Math.sin(tiltAngle) * 0.03,
           z + Math.sin(angle) * dist,
         );
-        dummy.scale.set(petalSize * 0.7, petalSize * 0.7, petalSize * 0.8);
+        dummy.scale.set(petalSize * 0.9, petalSize * 0.9, petalSize);
         dummy.rotation.set(tiltAngle, angle, 0);
         dummy.updateMatrix();
         petalM.push(dummy.matrix.clone());
@@ -156,21 +156,21 @@ const FlowerCluster = ({
   return (
     <group>
       <instancedMesh ref={stemRef} args={[undefined, undefined, count]} frustumCulled={false}>
-        <cylinderGeometry args={[0.3, 0.5, 1, 5]} />
-        <meshPhongMaterial color="#2d6b1e" shininess={10} />
+        <cylinderGeometry args={[0.4, 0.6, 1, 5]} />
+        <meshStandardMaterial color="#2d6b1e" roughness={0.8} />
       </instancedMesh>
       <instancedMesh ref={leafRef} args={[leafGeo, undefined, count]} frustumCulled={false}>
-        <meshPhongMaterial color="#3a8a28" shininess={15} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#3a8a28" roughness={0.6} side={THREE.DoubleSide} />
       </instancedMesh>
       <instancedMesh ref={petalRef} args={[petalGeo, undefined, count * petalCount]} frustumCulled={false}>
-        <meshPhongMaterial
-          color={petalColor} emissive={emissiveColor} emissiveIntensity={0.08}
-          shininess={40} side={THREE.DoubleSide} transparent opacity={0.95}
+        <meshStandardMaterial
+          color={petalColor} emissive={emissiveColor} emissiveIntensity={0.06}
+          roughness={0.3} side={THREE.DoubleSide} transparent opacity={0.96}
         />
       </instancedMesh>
       <instancedMesh ref={centerRef} args={[undefined, undefined, count]} frustumCulled={false}>
-        <sphereGeometry args={[1, 8, 6]} />
-        <meshPhongMaterial color={centerColor} emissive={centerColor} emissiveIntensity={0.15} shininess={60} />
+        <sphereGeometry args={[1, 10, 8]} />
+        <meshStandardMaterial color={centerColor} emissive={centerColor} emissiveIntensity={0.12} roughness={0.4} />
       </instancedMesh>
     </group>
   );
@@ -181,26 +181,26 @@ interface FlowersProps { totalLength: number; }
 const Flowers = ({ totalLength }: FlowersProps) => {
   return (
     <group>
-      {/* ══ DAISIES — the star ══ */}
-      <FlowerCluster count={900} petalColor="#fffef0" centerColor="#ffd700" emissiveColor="#fff5c0" petalSize={0.2} petalCount={14} spread={6} heightRange={[0.25, 0.55]} totalLength={totalLength} nearPath seed={100} useRoundPetal />
-      <FlowerCluster count={500} petalColor="#fff8f0" centerColor="#ffcc00" emissiveColor="#fff0b0" petalSize={0.16} petalCount={12} spread={16} heightRange={[0.3, 0.5]} totalLength={totalLength} seed={200} useRoundPetal />
-      <FlowerCluster count={400} petalColor="#fefce8" centerColor="#eab308" emissiveColor="#fef08a" petalSize={0.14} petalCount={10} spread={22} heightRange={[0.2, 0.45]} totalLength={totalLength} seed={210} useRoundPetal />
+      {/* ══ DAISIES — prominent, large, near the path ══ */}
+      <FlowerCluster count={800} petalColor="#fffef0" centerColor="#ffd700" emissiveColor="#fff5c0" petalSize={0.35} petalCount={14} spread={5} heightRange={[0.4, 0.8]} totalLength={totalLength} nearPath seed={100} useRoundPetal />
+      <FlowerCluster count={500} petalColor="#fff8f0" centerColor="#ffcc00" emissiveColor="#fff0b0" petalSize={0.28} petalCount={12} spread={14} heightRange={[0.5, 0.9]} totalLength={totalLength} seed={200} useRoundPetal />
+      <FlowerCluster count={400} petalColor="#fefce8" centerColor="#eab308" emissiveColor="#fef08a" petalSize={0.24} petalCount={10} spread={20} heightRange={[0.35, 0.75]} totalLength={totalLength} seed={210} useRoundPetal />
 
-      {/* ══ ROSES ══ */}
-      <FlowerCluster count={350} petalColor="#e8475f" centerColor="#c41040" emissiveColor="#ff6080" petalSize={0.2} petalCount={16} spread={10} heightRange={[0.35, 0.7]} totalLength={totalLength} nearPath seed={300} />
-      <FlowerCluster count={200} petalColor="#f5a0b8" centerColor="#e06090" emissiveColor="#ffc0d0" petalSize={0.18} petalCount={14} spread={14} heightRange={[0.3, 0.65]} totalLength={totalLength} seed={400} />
-      <FlowerCluster count={150} petalColor="#9f1239" centerColor="#881337" emissiveColor="#be123c" petalSize={0.16} petalCount={12} spread={12} heightRange={[0.4, 0.6]} totalLength={totalLength} seed={410} />
+      {/* ══ ROSES — lush, layered ══ */}
+      <FlowerCluster count={300} petalColor="#e8475f" centerColor="#c41040" emissiveColor="#ff6080" petalSize={0.32} petalCount={16} spread={9} heightRange={[0.5, 1.0]} totalLength={totalLength} nearPath seed={300} />
+      <FlowerCluster count={200} petalColor="#f5a0b8" centerColor="#e06090" emissiveColor="#ffc0d0" petalSize={0.28} petalCount={14} spread={13} heightRange={[0.45, 0.9]} totalLength={totalLength} seed={400} />
+      <FlowerCluster count={120} petalColor="#9f1239" centerColor="#881337" emissiveColor="#be123c" petalSize={0.26} petalCount={12} spread={11} heightRange={[0.55, 0.85]} totalLength={totalLength} seed={410} />
 
-      {/* ══ SUNFLOWERS ══ */}
-      <FlowerCluster count={120} petalColor="#ffc520" centerColor="#4a2e0a" emissiveColor="#ffb020" petalSize={0.35} petalCount={18} spread={14} heightRange={[0.9, 1.8]} totalLength={totalLength} seed={500} />
+      {/* ══ SUNFLOWERS — tall, bold ══ */}
+      <FlowerCluster count={100} petalColor="#ffc520" centerColor="#4a2e0a" emissiveColor="#ffb020" petalSize={0.55} petalCount={18} spread={14} heightRange={[1.2, 2.2]} totalLength={totalLength} seed={500} />
 
-      {/* ══ LILIES ══ */}
-      <FlowerCluster count={250} petalColor="#e8d0f5" centerColor="#c070d0" emissiveColor="#dda0e0" petalSize={0.22} petalCount={6} spread={12} heightRange={[0.35, 0.7]} totalLength={totalLength} nearPath seed={600} />
-      <FlowerCluster count={150} petalColor="#fce7f3" centerColor="#ec4899" emissiveColor="#f9a8d4" petalSize={0.18} petalCount={6} spread={18} heightRange={[0.3, 0.6]} totalLength={totalLength} seed={610} />
+      {/* ══ LILIES — elegant ══ */}
+      <FlowerCluster count={200} petalColor="#e8d0f5" centerColor="#c070d0" emissiveColor="#dda0e0" petalSize={0.34} petalCount={6} spread={11} heightRange={[0.5, 1.0]} totalLength={totalLength} nearPath seed={600} />
+      <FlowerCluster count={120} petalColor="#fce7f3" centerColor="#ec4899" emissiveColor="#f9a8d4" petalSize={0.28} petalCount={6} spread={16} heightRange={[0.45, 0.85]} totalLength={totalLength} seed={610} />
 
-      {/* ══ WILDFLOWERS (lavender, bluebells) ══ */}
-      <FlowerCluster count={300} petalColor="#7c3aed" centerColor="#6d28d9" emissiveColor="#a78bfa" petalSize={0.12} petalCount={5} spread={20} heightRange={[0.2, 0.45]} totalLength={totalLength} seed={700} />
-      <FlowerCluster count={200} petalColor="#3b82f6" centerColor="#1d4ed8" emissiveColor="#93c5fd" petalSize={0.1} petalCount={5} spread={18} heightRange={[0.18, 0.4]} totalLength={totalLength} seed={710} />
+      {/* ══ WILDFLOWERS — lavender, bluebells ══ */}
+      <FlowerCluster count={250} petalColor="#7c3aed" centerColor="#6d28d9" emissiveColor="#a78bfa" petalSize={0.2} petalCount={5} spread={18} heightRange={[0.3, 0.65]} totalLength={totalLength} seed={700} />
+      <FlowerCluster count={180} petalColor="#3b82f6" centerColor="#1d4ed8" emissiveColor="#93c5fd" petalSize={0.18} petalCount={5} spread={16} heightRange={[0.28, 0.6]} totalLength={totalLength} seed={710} />
     </group>
   );
 };
