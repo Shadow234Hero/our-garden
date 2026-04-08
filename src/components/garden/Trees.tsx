@@ -201,40 +201,40 @@ const Trees = () => {
     <group>
       {/* Trunk — realistic bark */}
       <instancedMesh ref={trunkRef} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
-        <cylinderGeometry args={[0.15, 0.55, 1, 10]} />
-        <meshStandardMaterial map={barkTex} roughness={0.9} metalness={0} color="#6b4423" />
+        <cylinderGeometry args={[0.15, 0.55, 1, 8]} />
+        <meshPhongMaterial map={barkTex} color="#6b4423" shininess={5} />
       </instancedMesh>
 
       {/* Branches */}
       <instancedMesh ref={branch1Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
-        <cylinderGeometry args={[0.08, 0.25, 1, 6]} />
-        <meshStandardMaterial map={barkTex} roughness={0.85} color="#5a3a1a" />
+        <cylinderGeometry args={[0.08, 0.25, 1, 5]} />
+        <meshPhongMaterial map={barkTex} color="#5a3a1a" shininess={3} />
       </instancedMesh>
       <instancedMesh ref={branch2Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
-        <cylinderGeometry args={[0.06, 0.2, 1, 6]} />
-        <meshStandardMaterial map={barkTex} roughness={0.85} color="#4a2e14" />
+        <cylinderGeometry args={[0.06, 0.2, 1, 5]} />
+        <meshPhongMaterial map={barkTex} color="#4a2e14" shininess={3} />
       </instancedMesh>
 
-      {/* Canopy layers — textured, organic shapes */}
+      {/* Canopy layers — organic shapes, lightweight materials */}
       <instancedMesh ref={canopy1Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
         <dodecahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial map={leafTex1} roughness={0.7} color="#1a6b18" />
+        <meshPhongMaterial map={leafTex1} color="#1a6b18" shininess={10} />
       </instancedMesh>
       <instancedMesh ref={canopy2Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
         <dodecahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial map={leafTex2} roughness={0.65} color="#2d9a22" />
+        <meshPhongMaterial map={leafTex2} color="#2d9a22" shininess={8} />
       </instancedMesh>
       <instancedMesh ref={canopy3Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
         <icosahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial map={leafTex1} roughness={0.7} color="#228b22" />
+        <meshPhongMaterial map={leafTex1} color="#228b22" shininess={8} />
       </instancedMesh>
       <instancedMesh ref={canopy4Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
         <icosahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial map={leafTex2} roughness={0.65} color="#3cb371" />
+        <meshPhongMaterial map={leafTex2} color="#3cb371" shininess={8} />
       </instancedMesh>
       <instancedMesh ref={canopy5Ref} args={[undefined, undefined, TREE_COUNT]} frustumCulled={false}>
         <dodecahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial map={leafTex1} roughness={0.7} color="#1e7a1a" />
+        <meshPhongMaterial map={leafTex1} color="#1e7a1a" shininess={8} />
       </instancedMesh>
     </group>
   );
