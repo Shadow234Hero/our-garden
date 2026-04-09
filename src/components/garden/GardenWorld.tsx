@@ -13,36 +13,29 @@ import Trees from "./Trees";
 import SkyElements from "./SkyElements";
 import Animals from "./Animals";
 import Pond from "./Pond";
+import MagicParticles from "./MagicParticles";
 
 interface GardenWorldProps {
   scrollProgress: number;
 }
 
-// Total garden length — VERY long
 const TOTAL_LENGTH = 400;
 
-// Smooth camera path using a CatmullRom spline for cinematic movement
 const cameraPath = new THREE.CatmullRomCurve3([
   new THREE.Vector3(0, 3, 10),
-  // Gentle entry into garden
   new THREE.Vector3(0, 3, 0),
   new THREE.Vector3(2, 3, -20),
-  // Gallery section - gentle S-curve so frames are visible on both sides
   new THREE.Vector3(0, 3.5, -40),
   new THREE.Vector3(-2, 3, -60),
   new THREE.Vector3(0, 3.5, -80),
   new THREE.Vector3(2, 3, -100),
   new THREE.Vector3(0, 3.5, -120),
-  // Edits section
   new THREE.Vector3(-1, 3, -150),
   new THREE.Vector3(0, 3.5, -175),
-  // Letter section - move straight toward the panel
   new THREE.Vector3(0, 3, -200),
   new THREE.Vector3(0, 3.5, -220),
-  // Audio section
   new THREE.Vector3(1, 3, -250),
   new THREE.Vector3(0, 3, -275),
-  // Finale - rise up slightly
   new THREE.Vector3(0, 4, -310),
   new THREE.Vector3(0, 5, -340),
   new THREE.Vector3(0, 5.5, -370),
@@ -53,16 +46,12 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
   const cameraLook = useRef(new THREE.Vector3(0, 3, 5));
 
   useFrame(({ camera }) => {
-    // Get position on spline
     const t = Math.min(scrollProgress, 0.999);
     const pos = cameraPath.getPointAt(t);
     const lookT = Math.min(t + 0.015, 0.999);
     const look = cameraPath.getPointAt(lookT);
-
-    // Smooth lerp for silky camera
     cameraPos.current.lerp(pos, 0.06);
     cameraLook.current.lerp(look, 0.06);
-
     camera.position.copy(cameraPos.current);
     camera.lookAt(cameraLook.current);
   });
@@ -71,42 +60,44 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
 
   return (
     <>
-      {/* Beautiful warm sky */}
+      {/* Warm heavenly sky — golden hour feel */}
       <Sky
         distance={450000}
         sunPosition={sunPosition}
         inclination={0.6}
         azimuth={0.25}
-        rayleigh={0.2}
-        turbidity={1.5}
+        rayleigh={0.5}
+        turbidity={3}
       />
 
-      {/* Warm golden lighting */}
-      <ambientLight intensity={0.9} color="#fff8e8" />
-      <directionalLight
-        position={sunPosition}
-        intensity={2.0}
-        color="#fff0d4"
-      />
-      <hemisphereLight args={["#87ceeb", "#3a7a2e", 0.7]} />
-      <fog attach="fog" args={["#dce8f0", 80, 420]} />
+      {/* Ethereal warm lighting — key to the heavenly feel */}
+      <ambientLight intensity={1.2} color="#fff5e0" />
+      <directionalLight position={sunPosition} intensity={2.5} color="#ffe8c0" />
+      <hemisphereLight args={["#ffd89b", "#3a7a2e", 0.8]} />
 
-      {/* Ground - large lush plane */}
+      {/* God-ray-like point lights scattered through the garden */}
+      <pointLight position={[0, 12, -40]} intensity={1.5} color="#fff0b0" distance={60} />
+      <pointLight position={[0, 15, -120]} intensity={1.2} color="#ffd080" distance={80} />
+      <pointLight position={[0, 12, -200]} intensity={1.0} color="#ffe8a0" distance={60} />
+      <pointLight position={[0, 15, -300]} intensity={1.2} color="#ffd070" distance={80} />
+
+      {/* Warm golden fog — heavenly atmosphere */}
+      <fog attach="fog" args={["#f5e6c8", 50, 350]} />
+
+      {/* Ground — rich lush gradient-like layers */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, -TOTAL_LENGTH / 2]} receiveShadow>
         <planeGeometry args={[300, TOTAL_LENGTH + 100]} />
-        <meshLambertMaterial color="#4a8c3f" />
+        <meshLambertMaterial color="#4a9440" />
       </mesh>
-
-      {/* Second layer ground for depth */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, -TOTAL_LENGTH / 2]}>
         <planeGeometry args={[500, TOTAL_LENGTH + 200]} />
-        <meshLambertMaterial color="#3d7a34" />
+        <meshLambertMaterial color="#3d8034" />
       </mesh>
 
-      {/* Garden path - a soft dirt trail */}
+      {/* Garden path — warm golden stone */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -TOTAL_LENGTH / 2]}>
         <planeGeometry args={[3, TOTAL_LENGTH + 50]} />
-        <meshLambertMaterial color="#c9a96e" />
+        <meshLambertMaterial color="#d4b078" />
       </mesh>
 
       {/* All garden elements */}
@@ -121,6 +112,7 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
       <SkyElements />
       <Animals />
       <Pond />
+      <MagicParticles />
     </>
   );
 };

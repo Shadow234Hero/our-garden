@@ -1,5 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
+import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import GardenWorld from "./GardenWorld";
 
 interface GardenSceneProps {
@@ -24,6 +25,16 @@ const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
       >
         <Suspense fallback={null}>
           <GardenWorld scrollProgress={scrollProgress} />
+          {/* Post-processing: Bloom gives the heavenly ethereal glow */}
+          <EffectComposer multisampling={0}>
+            <Bloom
+              intensity={0.6}
+              luminanceThreshold={0.4}
+              luminanceSmoothing={0.9}
+              mipmapBlur
+            />
+            <Vignette eskil={false} offset={0.15} darkness={0.3} />
+          </EffectComposer>
         </Suspense>
       </Canvas>
     </div>
