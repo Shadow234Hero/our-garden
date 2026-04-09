@@ -53,7 +53,7 @@ const CloudLayer = () => {
           {c.puffs.map((p, j) => (
             <mesh key={j} position={[p.ox, p.oy, p.oz]}>
               <sphereGeometry args={[p.s, 12, 8]} />
-              <meshLambertMaterial color="#ffffff" transparent opacity={0.55} />
+              <meshBasicMaterial color="#fff8f0" transparent opacity={0.6} />
             </mesh>
           ))}
           {/* Bottom shadow layer for depth */}

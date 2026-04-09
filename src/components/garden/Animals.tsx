@@ -144,7 +144,7 @@ const Fireflies = () => {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, FIREFLY_COUNT]} frustumCulled={false}>
       <sphereGeometry args={[0.03, 4, 3]} />
-      <meshBasicMaterial color="#fffacd" transparent opacity={0.9} />
+      <meshBasicMaterial color="#fff8a0" transparent opacity={0.95} toneMapped={false} />
     </instancedMesh>
   );
 };
