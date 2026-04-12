@@ -28,12 +28,12 @@ const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
           {/* Post-processing: Bloom gives the heavenly ethereal glow */}
           <EffectComposer multisampling={0}>
             <Bloom
-              intensity={0.6}
-              luminanceThreshold={0.4}
-              luminanceSmoothing={0.9}
+              intensity={0.85}
+              luminanceThreshold={0.3}
+              luminanceSmoothing={0.95}
               mipmapBlur
             />
-            <Vignette eskil={false} offset={0.15} darkness={0.3} />
+            <Vignette eskil={false} offset={0.12} darkness={0.35} />
           </EffectComposer>
         </Suspense>
       </Canvas>

@@ -71,18 +71,21 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
       />
 
       {/* Ethereal warm lighting — key to the heavenly feel */}
-      <ambientLight intensity={1.2} color="#fff5e0" />
-      <directionalLight position={sunPosition} intensity={2.5} color="#ffe8c0" />
-      <hemisphereLight args={["#ffd89b", "#3a7a2e", 0.8]} />
+      <ambientLight intensity={1.4} color="#fff5e0" />
+      <directionalLight position={sunPosition} intensity={3.0} color="#ffe8c0" />
+      <hemisphereLight args={["#ffd89b", "#3a7a2e", 1.0]} />
 
       {/* God-ray-like point lights scattered through the garden */}
-      <pointLight position={[0, 12, -40]} intensity={1.5} color="#fff0b0" distance={60} />
-      <pointLight position={[0, 15, -120]} intensity={1.2} color="#ffd080" distance={80} />
-      <pointLight position={[0, 12, -200]} intensity={1.0} color="#ffe8a0" distance={60} />
-      <pointLight position={[0, 15, -300]} intensity={1.2} color="#ffd070" distance={80} />
+      <pointLight position={[0, 12, -40]} intensity={2.0} color="#fff0b0" distance={70} />
+      <pointLight position={[5, 10, -80]} intensity={1.5} color="#ffe0a0" distance={60} />
+      <pointLight position={[0, 15, -120]} intensity={1.8} color="#ffd080" distance={80} />
+      <pointLight position={[-5, 10, -180]} intensity={1.5} color="#ffe8a0" distance={60} />
+      <pointLight position={[0, 12, -200]} intensity={1.5} color="#ffe8a0" distance={60} />
+      <pointLight position={[0, 15, -300]} intensity={1.8} color="#ffd070" distance={80} />
+      <pointLight position={[0, 12, -360]} intensity={1.5} color="#fff0b0" distance={70} />
 
       {/* Warm golden fog — heavenly atmosphere */}
-      <fog attach="fog" args={["#f5e6c8", 50, 350]} />
+      <fog attach="fog" args={["#f5e6c8", 40, 300]} />
 
       {/* Ground — rich lush gradient-like layers */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, -TOTAL_LENGTH / 2]} receiveShadow>
