@@ -1,4 +1,4 @@
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -40,6 +40,17 @@ const Butterflies = () => {
     }));
   }, []);
 
+  // Set per-instance colors ONCE (they never change)
+  useEffect(() => {
+    if (!wingLRef.current || !wingRRef.current) return;
+    for (let i = 0; i < BUTTERFLY_COUNT; i++) {
+      wingLRef.current.setColorAt(i, data[i].color);
+      wingRRef.current.setColorAt(i, data[i].color);
+    }
+    if (wingLRef.current.instanceColor) wingLRef.current.instanceColor.needsUpdate = true;
+    if (wingRRef.current.instanceColor) wingRRef.current.instanceColor.needsUpdate = true;
+  }, [data]);
+
   useFrame((_, delta) => {
     if (!wingLRef.current || !wingRRef.current || !bodyRef.current) return;
     timeRef.current += delta;
@@ -53,6 +64,8 @@ const Butterflies = () => {
       const pz = d.baseZ + Math.cos(t * d.speed * 0.7 + d.phase) * d.radius;
       const ry = t * d.speed;
       const wing = Math.sin(t * 12 + d.phase) * 0.7;
+      const cosRy = Math.cos(ry);
+      const sinRy = Math.sin(ry);
 
       // Body
       dummy.position.set(px, py, pz);
@@ -62,26 +75,20 @@ const Butterflies = () => {
       bodyRef.current.setMatrixAt(i, dummy.matrix);
 
       // Left wing
-      dummy.position.set(px - Math.cos(ry) * 0.06, py, pz + Math.sin(ry) * 0.06);
+      dummy.position.set(px - cosRy * 0.06, py, pz + sinRy * 0.06);
       dummy.rotation.set(0, ry, wing);
       dummy.updateMatrix();
       wingLRef.current.setMatrixAt(i, dummy.matrix);
 
       // Right wing
-      dummy.position.set(px + Math.cos(ry) * 0.06, py, pz - Math.sin(ry) * 0.06);
+      dummy.position.set(px + cosRy * 0.06, py, pz - sinRy * 0.06);
       dummy.rotation.set(0, ry, -wing);
       dummy.updateMatrix();
       wingRRef.current.setMatrixAt(i, dummy.matrix);
-
-      // Set colors
-      wingLRef.current.setColorAt(i, d.color);
-      wingRRef.current.setColorAt(i, d.color);
     }
     wingLRef.current.instanceMatrix.needsUpdate = true;
     wingRRef.current.instanceMatrix.needsUpdate = true;
     bodyRef.current.instanceMatrix.needsUpdate = true;
-    if (wingLRef.current.instanceColor) wingLRef.current.instanceColor.needsUpdate = true;
-    if (wingRRef.current.instanceColor) wingRRef.current.instanceColor.needsUpdate = true;
   });
 
   return (
