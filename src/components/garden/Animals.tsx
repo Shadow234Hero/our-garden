@@ -13,7 +13,7 @@ function mulberry32(a: number) {
 }
 
 /* ═══════════════ BUTTERFLIES — instanced for max perf ═══════════════ */
-const BUTTERFLY_COUNT = 220;
+const BUTTERFLY_COUNT = 140;
 
 const Butterflies = () => {
   const wingLRef = useRef<THREE.InstancedMesh>(null);
@@ -103,7 +103,7 @@ const Butterflies = () => {
 };
 
 /* ═══════════════ FIREFLIES — fully instanced ═══════════════ */
-const FIREFLY_COUNT = 100;
+const FIREFLY_COUNT = 70;
 
 const Fireflies = () => {
   const ref = useRef<THREE.InstancedMesh>(null);

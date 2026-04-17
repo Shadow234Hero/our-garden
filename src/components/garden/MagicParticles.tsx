@@ -17,7 +17,7 @@ function mulberry32(a: number) {
   };
 }
 
-const MOTE_COUNT = 700;
+const MOTE_COUNT = 450;
 
 const MagicParticles = () => {
   const ref = useRef<THREE.InstancedMesh>(null);

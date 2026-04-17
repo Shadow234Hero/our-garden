@@ -12,7 +12,7 @@ const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
     <div className="fixed inset-0">
       <Canvas
         camera={{ fov: 55, near: 0.1, far: 500, position: [0, 3, 10] }}
-        dpr={1}
+        dpr={[1, 1.5]}
         performance={{ min: 0.5 }}
         gl={{
           antialias: false,
@@ -25,13 +25,12 @@ const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
       >
         <Suspense fallback={null}>
           <GardenWorld scrollProgress={scrollProgress} />
-          {/* Post-processing: Bloom gives the heavenly ethereal glow */}
+          {/* Post-processing: Bloom gives the heavenly ethereal glow (lighter for 60fps) */}
           <EffectComposer multisampling={0}>
             <Bloom
-              intensity={0.85}
-              luminanceThreshold={0.3}
-              luminanceSmoothing={0.95}
-              mipmapBlur
+              intensity={0.8}
+              luminanceThreshold={0.35}
+              luminanceSmoothing={0.9}
             />
             <Vignette eskil={false} offset={0.12} darkness={0.35} />
           </EffectComposer>
