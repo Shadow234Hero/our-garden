@@ -2,7 +2,7 @@ import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const GRASS_COUNT = 5000;
+const GRASS_COUNT = 3500;
 
 /**
  * Creates a thin triangular grass blade geometry — 
