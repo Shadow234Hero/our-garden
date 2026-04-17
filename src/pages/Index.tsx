@@ -2,7 +2,6 @@ import { useState, useCallback, useEffect } from "react";
 import EntryScreen from "@/components/EntryScreen";
 import GardenScene from "@/components/garden/GardenScene";
 import HUDOverlay from "@/components/HUDOverlay";
-import EditsSection from "@/components/EditsSection";
 
 const Index = () => {
   const [entered, setEntered] = useState(false);
@@ -54,7 +53,6 @@ const Index = () => {
   return (
     <div className="w-screen h-screen overflow-hidden bg-background">
       <GardenScene scrollProgress={scrollProgress} />
-      <EditsSection scrollProgress={scrollProgress} />
       <HUDOverlay scrollProgress={scrollProgress} />
     </div>
   );

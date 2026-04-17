@@ -14,6 +14,7 @@ import SkyElements from "./SkyElements";
 import Animals from "./Animals";
 import Pond from "./Pond";
 import MagicParticles from "./MagicParticles";
+import VideoFrames from "./VideoFrames";
 
 interface GardenWorldProps {
   scrollProgress: number;
@@ -109,6 +110,7 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
       <Flowers totalLength={TOTAL_LENGTH} />
       <CherryBlossoms scrollProgress={scrollProgress} totalLength={TOTAL_LENGTH} />
       <PhotoFrames scrollProgress={scrollProgress} />
+      <VideoFrames />
       <LetterPanel scrollProgress={scrollProgress} />
       <AudioFlowers scrollProgress={scrollProgress} />
       <ParticleHeart scrollProgress={scrollProgress} />
