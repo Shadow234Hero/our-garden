@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from "react";
 import EntryScreen from "@/components/EntryScreen";
 import GardenScene from "@/components/garden/GardenScene";
 import HUDOverlay from "@/components/HUDOverlay";
+import BackgroundMusic from "@/components/BackgroundMusic";
 
 const Index = () => {
   const [entered, setEntered] = useState(false);
@@ -54,6 +55,7 @@ const Index = () => {
     <div className="w-screen h-screen overflow-hidden bg-background">
       <GardenScene scrollProgress={scrollProgress} />
       <HUDOverlay scrollProgress={scrollProgress} />
+      <BackgroundMusic />
     </div>
   );
 };
