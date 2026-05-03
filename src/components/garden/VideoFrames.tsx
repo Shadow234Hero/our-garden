@@ -6,13 +6,55 @@ import { TextureLoader } from "three";
 
 // Native-resolution posters in the 3D world; the real video plays as DOM video to avoid WebGL texture lag.
 const videos = [
-  { src: "/videos/dekhlo.mp4", poster: "/videos/posters/dekhlo.jpg", aspect: 1, pos: [6, 3.2, -140] as [number, number, number], rot: -0.3 },
-  { src: "/videos/dooron.mp4", poster: "/videos/posters/dooron.jpg", aspect: 4 / 3, pos: [-6, 3, -155] as [number, number, number], rot: 0.3 },
-  { src: "/videos/espresso.mp4", poster: "/videos/posters/espresso.jpg", aspect: 1, pos: [6.5, 3.4, -170] as [number, number, number], rot: -0.32 },
-  { src: "/videos/jayegi_tu_jahan.mp4", poster: "/videos/posters/jayegi_tu_jahan.jpg", aspect: 4 / 3, pos: [-6, 3.2, -185] as [number, number, number], rot: 0.28 },
-  { src: "/videos/maula_mere_maula.mp4", poster: "/videos/posters/maula_mere_maula.jpg", aspect: 1, pos: [6, 3, -200] as [number, number, number], rot: -0.3 },
-  { src: "/videos/something_about_u.mp4", poster: "/videos/posters/something_about_u.jpg", aspect: 16 / 9, pos: [-6.5, 3.3, -215] as [number, number, number], rot: 0.3 },
-  { src: "/videos/wallet.mp4", poster: "/videos/posters/wallet.jpg", aspect: 1, pos: [6, 3.2, -230] as [number, number, number], rot: -0.28 },
+  {
+    src: "/videos/dekhlo.mp4",
+    poster: "/videos/posters/dekhlo.jpg",
+    aspect: 1,
+    pos: [6, 3.2, -140] as [number, number, number],
+    rot: -0.3,
+  },
+  {
+    src: "/videos/dooron.mp4",
+    poster: "/videos/posters/dooron.jpg",
+    aspect: 4 / 3,
+    pos: [-6, 3, -155] as [number, number, number],
+    rot: 0.3,
+  },
+  {
+    src: "/videos/espresso.mp4",
+    poster: "/videos/posters/espresso.jpg",
+    aspect: 1,
+    pos: [6.5, 3.4, -170] as [number, number, number],
+    rot: -0.32,
+  },
+  {
+    src: "/videos/jayegi_tu_jahan.mp4",
+    poster: "/videos/posters/jayegi_tu_jahan.jpg",
+    aspect: 4 / 3,
+    pos: [-6, 3.2, -185] as [number, number, number],
+    rot: 0.28,
+  },
+  {
+    src: "/videos/maula_mere_maula.mp4",
+    poster: "/videos/posters/maula_mere_maula.jpg",
+    aspect: 1,
+    pos: [6, 3, -200] as [number, number, number],
+    rot: -0.3,
+  },
+  {
+    src: "/videos/something_about_u.mp4",
+    poster: "/videos/posters/something_about_u.jpg",
+    aspect: 16 / 9,
+    pos: [-6.5, 3.3, -215] as [number, number, number],
+    rot: 0.3,
+  },
+  {
+    src: "/videos/wallet.mp4",
+    poster: "/videos/posters/wallet.jpg",
+    aspect: 1,
+    pos: [6, 3.2, -230] as [number, number, number],
+    rot: -0.28,
+  },
 ];
 
 const playShape = (() => {
@@ -25,7 +67,9 @@ const playShape = (() => {
 })();
 
 const notifyVideoState = (playing: boolean) => {
-  window.dispatchEvent(new CustomEvent("garden-video-playing", { detail: playing }));
+  window.dispatchEvent(
+    new CustomEvent("garden-video-playing", { detail: playing }),
+  );
 };
 
 const VideoFrame = ({
@@ -83,7 +127,8 @@ const VideoFrame = ({
   useFrame(({ camera }, delta) => {
     if (!groupRef.current) return;
     timeRef.current += delta;
-    groupRef.current.position.y = position[1] + Math.sin(timeRef.current * 0.5) * 0.15;
+    groupRef.current.position.y =
+      position[1] + Math.sin(timeRef.current * 0.5) * 0.15;
 
     dummyVec.subVectors(camera.position, groupRef.current.position);
     const isNear = dummyVec.lengthSq() < 900;
@@ -93,7 +138,9 @@ const VideoFrame = ({
 
   useEffect(() => {
     if (active) {
-      const frame = requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
+      const frame = requestAnimationFrame(() =>
+        videoRef.current?.play().catch(() => {}),
+      );
       return () => cancelAnimationFrame(frame);
     }
     if (videoRef.current) videoRef.current.pause();
@@ -117,7 +164,11 @@ const VideoFrame = ({
       </mesh>
       <mesh position={[0, 0, -0.03]}>
         <boxGeometry args={[frameWidth - 0.3, frameHeight - 0.3, 0.07]} />
-        <meshStandardMaterial color="#c9a043" metalness={0.55} roughness={0.3} />
+        <meshStandardMaterial
+          color="#c9a043"
+          metalness={0.55}
+          roughness={0.3}
+        />
       </mesh>
       <mesh position={[0, 0, -0.005]}>
         <boxGeometry args={[innerWidth + 0.15, innerHeight + 0.15, 0.04]} />
@@ -129,8 +180,20 @@ const VideoFrame = ({
       </mesh>
 
       {active && (
-        <Html center position={[0, 0, 0.12]} transform distanceFactor={5} zIndexRange={[40, 0]}>
-          <div className="relative pointer-events-auto overflow-hidden rounded-md border border-accent/70 bg-background/80 shadow-[0_0_34px_hsl(var(--accent)/0.45)] backdrop-blur-sm" style={{ width: `${Math.round(innerWidth * 112)}px`, aspectRatio: `${aspect}` }}>
+        <Html
+          center
+          position={[0, 0, 0.12]}
+          transform
+          distanceFactor={5}
+          zIndexRange={[40, 0]}
+        >
+          <div
+            className="relative pointer-events-auto overflow-hidden rounded-md border border-accent/70 bg-background/80 shadow-[0_0_34px_hsl(var(--accent)/0.45)] backdrop-blur-sm"
+            style={{
+              width: `${Math.round(innerWidth * 112)}px`,
+              aspectRatio: `${aspect}`,
+            }}
+          >
             <video
               ref={videoRef}
               src={src}
@@ -159,7 +222,12 @@ const VideoFrame = ({
         <group position={[0, 0, 0.08]} onClick={handleClick}>
           <mesh>
             <circleGeometry args={[0.48, 32]} />
-            <meshBasicMaterial color="#171008" transparent opacity={0.58} toneMapped={false} />
+            <meshBasicMaterial
+              color="#171008"
+              transparent
+              opacity={0.58}
+              toneMapped={false}
+            />
           </mesh>
           <mesh position={[0.05, 0, 0.01]}>
             <shapeGeometry args={[playShape]} />
@@ -168,7 +236,14 @@ const VideoFrame = ({
         </group>
       )}
 
-      {nearby && <pointLight position={[0, 1.3, 1.6]} intensity={0.35} color="#fff0d4" distance={5} />}
+      {nearby && (
+        <pointLight
+          position={[0, 1.3, 1.6]}
+          intensity={0.35}
+          color="#fff0d4"
+          distance={5}
+        />
+      )}
     </group>
   );
 };
@@ -188,7 +263,9 @@ const VideoFrames = () => {
           rotY={v.rot}
           active={activeIndex === i}
           onActivate={() => setActiveIndex(i)}
-          onStop={() => setActiveIndex((current) => (current === i ? null : current))}
+          onStop={() =>
+            setActiveIndex((current) => (current === i ? null : current))
+          }
         />
       ))}
     </group>
