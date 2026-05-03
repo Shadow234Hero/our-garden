@@ -31,6 +31,7 @@ const notifyVideoState = (playing: boolean) => {
 const VideoFrame = ({
   src,
   poster,
+  aspect,
   position,
   rotY,
   active,
@@ -39,6 +40,7 @@ const VideoFrame = ({
 }: {
   src: string;
   poster: string;
+  aspect: number;
   position: [number, number, number];
   rotY: number;
   active: boolean;
@@ -46,15 +48,16 @@ const VideoFrame = ({
   onStop: () => void;
 }) => {
   const groupRef = useRef<THREE.Group>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const textureRef = useRef<THREE.VideoTexture | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const timeRef = useRef(Math.random() * 100);
   const posterTexture = useLoader(TextureLoader, poster);
-  const [videoTexture, setVideoTexture] = useState<THREE.VideoTexture | null>(null);
   const [nearby, setNearby] = useState(false);
-  const [playing, setPlaying] = useState(false);
 
   const dummyVec = useMemo(() => new THREE.Vector3(), []);
+  const innerHeight = 2.25;
+  const innerWidth = innerHeight * aspect;
+  const frameWidth = innerWidth + 0.55;
+  const frameHeight = innerHeight + 0.55;
 
   useMemo(() => {
     posterTexture.colorSpace = THREE.SRGBColorSpace;
@@ -63,62 +66,17 @@ const VideoFrame = ({
     posterTexture.generateMipmaps = false;
   }, [posterTexture]);
 
-  const disposeVideo = () => {
-    const video = videoRef.current;
-    if (video) {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      videoRef.current = null;
-    }
-    if (textureRef.current) {
-      textureRef.current.dispose();
-      textureRef.current = null;
-    }
-    setVideoTexture(null);
-    setPlaying(false);
-  };
-
   const startVideo = () => {
     onActivate();
-    if (!videoRef.current) {
-      const video = document.createElement("video");
-      video.src = src;
-      video.crossOrigin = "anonymous";
-      video.loop = true;
-      video.muted = false;
-      video.playsInline = true;
-      video.preload = "auto";
-      videoRef.current = video;
-
-      const texture = new THREE.VideoTexture(video);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.minFilter = THREE.LinearFilter;
-      texture.magFilter = THREE.LinearFilter;
-      texture.generateMipmaps = false;
-      textureRef.current = texture;
-      setVideoTexture(texture);
-    }
-
-    videoRef.current
-      ?.play()
-      .then(() => {
-        setPlaying(true);
-        notifyVideoState(true);
-      })
-      .catch(() => {
-        if (videoRef.current) {
-          videoRef.current.muted = true;
-          videoRef.current.play().then(() => {
-            setPlaying(true);
-            notifyVideoState(true);
-          }).catch(disposeVideo);
-        }
-      });
+    notifyVideoState(true);
+    requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
   };
 
   const stopVideo = () => {
-    disposeVideo();
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
     notifyVideoState(false);
     onStop();
   };
@@ -131,23 +89,22 @@ const VideoFrame = ({
     dummyVec.subVectors(camera.position, groupRef.current.position);
     const isNear = dummyVec.lengthSq() < 900;
     if (isNear !== nearby) setNearby(isNear);
-    if (!isNear && playing) stopVideo();
+    if (!isNear && active) stopVideo();
   });
 
   useEffect(() => {
-    if (!active && playing) disposeVideo();
-  }, [active, playing]);
+    if (!active && videoRef.current) videoRef.current.pause();
+  }, [active]);
 
-  useEffect(() => () => disposeVideo(), []);
+  useEffect(() => () => notifyVideoState(false), []);
 
   const handleClick = (e: any) => {
     e.stopPropagation();
-    if (playing) stopVideo();
+    if (active) stopVideo();
     else startVideo();
   };
 
-  const screenMap = videoTexture ?? posterTexture;
-  const showPlay = nearby && !playing;
+  const showPlay = nearby && !active;
 
   return (
     <group ref={groupRef} position={position} rotation={[0, rotY, 0]}>
