@@ -139,7 +139,7 @@ const VideoFrame = ({
 
   useEffect(() => () => disposeVideo(), []);
 
-  const handleClick = (e: THREE.Event) => {
+  const handleClick = (e: any) => {
     e.stopPropagation();
     if (playing) stopVideo();
     else startVideo();
