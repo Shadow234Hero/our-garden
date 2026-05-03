@@ -20,6 +20,7 @@ const Butterflies = () => {
   const wingRRef = useRef<THREE.InstancedMesh>(null);
   const bodyRef = useRef<THREE.InstancedMesh>(null);
   const timeRef = useRef(0);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const data = useMemo(() => {
     const rng = mulberry32(9988);
@@ -55,8 +56,6 @@ const Butterflies = () => {
     if (!wingLRef.current || !wingRRef.current || !bodyRef.current) return;
     timeRef.current += delta;
     const t = timeRef.current;
-    const dummy = new THREE.Object3D();
-
     for (let i = 0; i < BUTTERFLY_COUNT; i++) {
       const d = data[i];
       const px = d.baseX + Math.sin(t * d.speed + d.phase) * d.radius;
@@ -115,6 +114,7 @@ const FIREFLY_COUNT = 70;
 const Fireflies = () => {
   const ref = useRef<THREE.InstancedMesh>(null);
   const timeRef = useRef(0);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const data = useMemo(() => {
     const rng = mulberry32(7766);
@@ -132,7 +132,6 @@ const Fireflies = () => {
     if (!ref.current) return;
     timeRef.current += delta;
     const t = timeRef.current;
-    const dummy = new THREE.Object3D();
     for (let i = 0; i < FIREFLY_COUNT; i++) {
       const d = data[i];
       dummy.position.set(
@@ -163,6 +162,7 @@ const Rabbits = () => {
   const bodyRef = useRef<THREE.InstancedMesh>(null);
   const headRef = useRef<THREE.InstancedMesh>(null);
   const timeRef = useRef(0);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const positions = useMemo(() => {
     const rng = mulberry32(5555);
@@ -176,7 +176,6 @@ const Rabbits = () => {
     if (!bodyRef.current || !headRef.current) return;
     timeRef.current += delta;
     const t = timeRef.current;
-    const dummy = new THREE.Object3D();
     for (let i = 0; i < RABBIT_COUNT; i++) {
       const p = positions[i];
       const hop = Math.abs(Math.sin(t * 1.2 + p.phase)) * 0.08;
@@ -215,6 +214,7 @@ const DeerGroup = () => {
   const bodyRef = useRef<THREE.InstancedMesh>(null);
   const headRef = useRef<THREE.InstancedMesh>(null);
   const timeRef = useRef(0);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const positions: [number, number, number][] = useMemo(() => [
     [-12, 0.7, -50], [14, 0.7, -100], [-10, 0.7, -160],
@@ -225,7 +225,6 @@ const DeerGroup = () => {
     if (!bodyRef.current || !headRef.current) return;
     timeRef.current += delta;
     const t = timeRef.current;
-    const dummy = new THREE.Object3D();
     for (let i = 0; i < DEER_COUNT; i++) {
       const p = positions[i];
       dummy.position.set(p[0], p[1], p[2]);
