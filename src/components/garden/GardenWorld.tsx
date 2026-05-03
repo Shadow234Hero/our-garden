@@ -77,13 +77,9 @@ const GardenWorld = ({ scrollProgress }: GardenWorldProps) => {
       <hemisphereLight args={["#ffd89b", "#3a7a2e", 1.0]} />
 
       {/* God-ray-like point lights scattered through the garden */}
-      <pointLight position={[0, 12, -40]} intensity={2.0} color="#fff0b0" distance={70} />
-      <pointLight position={[5, 10, -80]} intensity={1.5} color="#ffe0a0" distance={60} />
-      <pointLight position={[0, 15, -120]} intensity={1.8} color="#ffd080" distance={80} />
-      <pointLight position={[-5, 10, -180]} intensity={1.5} color="#ffe8a0" distance={60} />
-      <pointLight position={[0, 12, -200]} intensity={1.5} color="#ffe8a0" distance={60} />
-      <pointLight position={[0, 15, -300]} intensity={1.8} color="#ffd070" distance={80} />
-      <pointLight position={[0, 12, -360]} intensity={1.5} color="#fff0b0" distance={70} />
+      <pointLight position={[0, 12, -80]} intensity={2.0} color="#fff0b0" distance={120} />
+      <pointLight position={[0, 12, -205]} intensity={1.7} color="#ffe8a0" distance={115} />
+      <pointLight position={[0, 14, -330]} intensity={1.7} color="#ffd070" distance={120} />
 
       {/* Warm golden fog — heavenly atmosphere */}
       <fog attach="fog" args={["#f5e6c8", 40, 300]} />
