@@ -69,7 +69,6 @@ const VideoFrame = ({
   const startVideo = () => {
     onActivate();
     notifyVideoState(true);
-    requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
   };
 
   const stopVideo = () => {
@@ -93,7 +92,11 @@ const VideoFrame = ({
   });
 
   useEffect(() => {
-    if (!active && videoRef.current) videoRef.current.pause();
+    if (active) {
+      const frame = requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
+      return () => cancelAnimationFrame(frame);
+    }
+    if (videoRef.current) videoRef.current.pause();
   }, [active]);
 
   useEffect(() => () => notifyVideoState(false), []);
@@ -124,6 +127,33 @@ const VideoFrame = ({
         <planeGeometry args={[innerWidth, innerHeight]} />
         <meshBasicMaterial map={posterTexture} toneMapped={false} />
       </mesh>
+
+      {active && (
+        <Html center position={[0, 0, 0.12]} transform distanceFactor={5} zIndexRange={[40, 0]}>
+          <div className="relative pointer-events-auto overflow-hidden rounded-md border border-accent/70 bg-background/80 shadow-[0_0_34px_hsl(var(--accent)/0.45)] backdrop-blur-sm" style={{ width: `${Math.round(innerWidth * 112)}px`, aspectRatio: `${aspect}` }}>
+            <video
+              ref={videoRef}
+              src={src}
+              poster={poster}
+              controls
+              playsInline
+              preload="metadata"
+              className="h-full w-full bg-background object-contain"
+              onPlay={() => notifyVideoState(true)}
+              onPause={() => notifyVideoState(false)}
+              onEnded={stopVideo}
+            />
+            <button
+              type="button"
+              aria-label="Close video"
+              onClick={stopVideo}
+              className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-accent/50 bg-background/70 text-accent shadow-[0_0_18px_hsl(var(--accent)/0.35)] backdrop-blur-md"
+            >
+              ×
+            </button>
+          </div>
+        </Html>
+      )}
 
       {showPlay && (
         <group position={[0, 0, 0.08]} onClick={handleClick}>
