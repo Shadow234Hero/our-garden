@@ -109,20 +109,20 @@ const VideoFrame = ({
   return (
     <group ref={groupRef} position={position} rotation={[0, rotY, 0]}>
       <mesh position={[0, 0, -0.06]}>
-        <boxGeometry args={[4.4, 2.8, 0.12]} />
+        <boxGeometry args={[frameWidth, frameHeight, 0.12]} />
         <meshLambertMaterial color="#3a2010" />
       </mesh>
       <mesh position={[0, 0, -0.03]}>
-        <boxGeometry args={[4.1, 2.5, 0.07]} />
+        <boxGeometry args={[frameWidth - 0.3, frameHeight - 0.3, 0.07]} />
         <meshStandardMaterial color="#c9a043" metalness={0.55} roughness={0.3} />
       </mesh>
       <mesh position={[0, 0, -0.005]}>
-        <boxGeometry args={[3.85, 2.25, 0.04]} />
+        <boxGeometry args={[innerWidth + 0.15, innerHeight + 0.15, 0.04]} />
         <meshLambertMaterial color="#0a0805" />
       </mesh>
       <mesh position={[0, 0, 0.025]} onClick={handleClick}>
-        <planeGeometry args={[3.7, 2.1]} />
-        <meshBasicMaterial map={screenMap} toneMapped={false} />
+        <planeGeometry args={[innerWidth, innerHeight]} />
+        <meshBasicMaterial map={posterTexture} toneMapped={false} />
       </mesh>
 
       {showPlay && (
@@ -153,6 +153,7 @@ const VideoFrames = () => {
           key={v.src}
           src={v.src}
           poster={v.poster}
+          aspect={v.aspect}
           position={v.pos}
           rotY={v.rot}
           active={activeIndex === i}
