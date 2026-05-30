@@ -72,8 +72,6 @@ const PhotoFrame = ({ src, position, rotY }: { src: string; position: [number, n
         <planeGeometry args={[2.4, 3.4]} />
         <meshBasicMaterial map={texture} />
       </mesh>
-      {/* Subtle light to illuminate each photo */}
-      <pointLight position={[0, 1, 1.5]} intensity={0.5} color="#fff0d4" distance={6} />
     </group>
   );
 };

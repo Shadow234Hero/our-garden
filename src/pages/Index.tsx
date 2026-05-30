@@ -7,6 +7,7 @@ import BackgroundMusic from "@/components/BackgroundMusic";
 const Index = () => {
   const [entered, setEntered] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [mediaPlaying, setMediaPlaying] = useState(false);
 
   const handleWheel = useCallback((e: WheelEvent) => {
     e.preventDefault();
@@ -47,13 +48,21 @@ const Index = () => {
     };
   }, [entered, handleWheel, handleTouch]);
 
+  useEffect(() => {
+    const handleMediaState = (event: Event) => {
+      setMediaPlaying(Boolean((event as CustomEvent<boolean>).detail));
+    };
+    window.addEventListener("garden-video-playing", handleMediaState);
+    return () => window.removeEventListener("garden-video-playing", handleMediaState);
+  }, []);
+
   if (!entered) {
     return <EntryScreen onEnter={() => setEntered(true)} />;
   }
 
   return (
     <div className="w-screen h-screen overflow-hidden bg-background">
-      <GardenScene scrollProgress={scrollProgress} />
+      <GardenScene scrollProgress={scrollProgress} paused={mediaPlaying} />
       <HUDOverlay scrollProgress={scrollProgress} />
       <BackgroundMusic />
     </div>

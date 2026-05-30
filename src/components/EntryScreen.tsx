@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 interface EntryScreenProps {
   onEnter: () => void;
@@ -7,6 +7,21 @@ interface EntryScreenProps {
 const EntryScreen = ({ onEnter }: EntryScreenProps) => {
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState(false);
+
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 18 }, (_, i) => ({
+        id: i,
+        size: Math.random() * 4 + 2,
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        duration: 3 + Math.random() * 4,
+        delay: Math.random() * 3,
+      })),
+    [],
+  );
 
   useEffect(() => {
     const t = setTimeout(() => setVisible(true), 300);
@@ -14,6 +29,10 @@ const EntryScreen = ({ onEnter }: EntryScreenProps) => {
   }, []);
 
   const handleEnter = () => {
+    if (password !== "0811") {
+      setError(true);
+      return;
+    }
     setExiting(true);
     setTimeout(onEnter, 1200);
   };
@@ -26,17 +45,17 @@ const EntryScreen = ({ onEnter }: EntryScreenProps) => {
     >
       {/* Ambient particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 20 }).map((_, i) => (
+        {particles.map((particle) => (
           <div
-            key={i}
+            key={particle.id}
             className="absolute rounded-full bg-primary/20"
             style={{
-              width: Math.random() * 4 + 2 + "px",
-              height: Math.random() * 4 + 2 + "px",
-              left: Math.random() * 100 + "%",
-              top: Math.random() * 100 + "%",
-              animation: `pulse-glow ${3 + Math.random() * 4}s ease-in-out infinite`,
-              animationDelay: Math.random() * 3 + "s",
+              width: `${particle.size}px`,
+              height: `${particle.size}px`,
+              left: `${particle.left}%`,
+              top: `${particle.top}%`,
+              animation: `pulse-glow ${particle.duration}s ease-in-out infinite`,
+              animationDelay: `${particle.delay}s`,
             }}
           />
         ))}
@@ -67,26 +86,53 @@ const EntryScreen = ({ onEnter }: EntryScreenProps) => {
       </h1>
 
       <p
-        className={`font-body text-lg md:text-xl text-muted-foreground mb-12 transition-all duration-1000 delay-700 ${
+        className={`font-body text-lg md:text-xl text-muted-foreground mb-8 transition-all duration-1000 delay-700 ${
           visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
         }`}
       >
-        A journey through our garden of love
+        The garden opens only with our little date
       </p>
 
-      {/* Enter Button */}
-      <button
-        onClick={handleEnter}
-        className={`group relative px-8 py-4 font-display text-lg md:text-xl tracking-widest uppercase transition-all duration-1000 delay-1000 ${
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleEnter();
+        }}
+        className={`flex w-[min(88vw,360px)] flex-col items-center gap-5 transition-all duration-1000 delay-1000 ${
           visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
         }`}
       >
-        <span className="relative z-10 text-primary-foreground">
-          Enter Our Garden
-        </span>
-        <div className="absolute inset-0 rounded-full bg-primary/80 group-hover:bg-primary transition-colors duration-300" />
-        <div className="absolute inset-0 rounded-full bg-primary/40 animate-ping" style={{ animationDuration: "2s" }} />
-      </button>
+        <div className="relative w-full">
+          <input
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value.replace(/\D/g, "").slice(0, 4));
+              setError(false);
+            }}
+            inputMode="numeric"
+            maxLength={4}
+            aria-label="Garden password"
+            placeholder="••••"
+            className="h-14 w-full rounded-full border border-primary/35 bg-background/45 px-8 text-center font-display text-3xl tracking-[0.45em] text-foreground shadow-[0_0_38px_hsl(var(--primary)/0.22)] backdrop-blur-md outline-none transition focus:border-primary/80 focus:shadow-[0_0_46px_hsl(var(--primary)/0.36)]"
+          />
+          <div className="pointer-events-none absolute inset-0 rounded-full bg-primary/10" />
+        </div>
+        {error && (
+          <p className="font-body text-base text-primary">
+            Try the date that belongs to us ♡
+          </p>
+        )}
+        <button
+          type="submit"
+          className="group relative px-8 py-4 font-display text-lg tracking-widest uppercase transition-transform duration-300 hover:scale-105"
+        >
+          <span className="relative z-10 text-primary-foreground">
+            Enter Our Garden
+          </span>
+          <div className="absolute inset-0 rounded-full bg-primary/80 transition-colors duration-300 group-hover:bg-primary" />
+          <div className="absolute inset-0 rounded-full bg-primary/40 animate-ping" style={{ animationDuration: "2s" }} />
+        </button>
+      </form>
     </div>
   );
 };

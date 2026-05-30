@@ -7,49 +7,49 @@ import { TextureLoader } from "three";
 // Native-resolution posters in the 3D world; the real video plays as DOM video to avoid WebGL texture lag.
 const videos = [
   {
-    src: "/videos/dekhlo.mp4",
+    src: "/videos/optimized/dekhlo.mp4",
     poster: "/videos/posters/dekhlo.jpg",
     aspect: 1,
     pos: [6, 3.2, -140] as [number, number, number],
     rot: -0.3,
   },
   {
-    src: "/videos/dooron.mp4",
+    src: "/videos/optimized/dooron.mp4",
     poster: "/videos/posters/dooron.jpg",
     aspect: 4 / 3,
     pos: [-6, 3, -155] as [number, number, number],
     rot: 0.3,
   },
   {
-    src: "/videos/espresso.mp4",
+    src: "/videos/optimized/espresso.mp4",
     poster: "/videos/posters/espresso.jpg",
     aspect: 1,
     pos: [6.5, 3.4, -170] as [number, number, number],
     rot: -0.32,
   },
   {
-    src: "/videos/jayegi_tu_jahan.mp4",
+    src: "/videos/optimized/jayegi_tu_jahan.mp4",
     poster: "/videos/posters/jayegi_tu_jahan.jpg",
     aspect: 4 / 3,
     pos: [-6, 3.2, -185] as [number, number, number],
     rot: 0.28,
   },
   {
-    src: "/videos/maula_mere_maula.mp4",
+    src: "/videos/optimized/maula_mere_maula.mp4",
     poster: "/videos/posters/maula_mere_maula.jpg",
     aspect: 1,
     pos: [6, 3, -200] as [number, number, number],
     rot: -0.3,
   },
   {
-    src: "/videos/something_about_u.mp4",
+    src: "/videos/optimized/something_about_u.mp4",
     poster: "/videos/posters/something_about_u.jpg",
     aspect: 16 / 9,
     pos: [-6.5, 3.3, -215] as [number, number, number],
     rot: 0.3,
   },
   {
-    src: "/videos/wallet.mp4",
+    src: "/videos/optimized/wallet.mp4",
     poster: "/videos/posters/wallet.jpg",
     aspect: 1,
     pos: [6, 3.2, -230] as [number, number, number],
@@ -95,7 +95,6 @@ const VideoFrame = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const timeRef = useRef(Math.random() * 100);
   const posterTexture = useLoader(TextureLoader, poster);
-  const [nearby, setNearby] = useState(false);
 
   const dummyVec = useMemo(() => new THREE.Vector3(), []);
   const innerHeight = 2.25;
@@ -130,10 +129,10 @@ const VideoFrame = ({
     groupRef.current.position.y =
       position[1] + Math.sin(timeRef.current * 0.5) * 0.15;
 
-    dummyVec.subVectors(camera.position, groupRef.current.position);
-    const isNear = dummyVec.lengthSq() < 900;
-    if (isNear !== nearby) setNearby(isNear);
-    if (!isNear && active) stopVideo();
+    if (active) {
+      dummyVec.subVectors(camera.position, groupRef.current.position);
+      if (dummyVec.lengthSq() > 1100) stopVideo();
+    }
   });
 
   useEffect(() => {
@@ -153,8 +152,6 @@ const VideoFrame = ({
     if (active) stopVideo();
     else startVideo();
   };
-
-  const showPlay = nearby && !active;
 
   return (
     <group ref={groupRef} position={position} rotation={[0, rotY, 0]}>
@@ -181,44 +178,46 @@ const VideoFrame = ({
 
       {active && (
         <Html
-          center
-          position={[0, 0, 0.12]}
-          transform
-          distanceFactor={5}
-          zIndexRange={[40, 0]}
+          fullscreen
+          zIndexRange={[60, 0]}
         >
           <div
-            className="relative pointer-events-auto overflow-hidden rounded-md border border-accent/70 bg-background/80 shadow-[0_0_34px_hsl(var(--accent)/0.45)] backdrop-blur-sm"
-            style={{
-              width: `${Math.round(innerWidth * 112)}px`,
-              aspectRatio: `${aspect}`,
-            }}
+            className="pointer-events-none fixed inset-0 grid place-items-center bg-background/20 backdrop-blur-[1px]"
           >
-            <video
-              ref={videoRef}
-              src={src}
-              poster={poster}
-              controls
-              playsInline
-              preload="metadata"
-              className="h-full w-full bg-background object-contain"
-              onPlay={() => notifyVideoState(true)}
-              onPause={() => notifyVideoState(false)}
-              onEnded={stopVideo}
-            />
-            <button
-              type="button"
-              aria-label="Close video"
-              onClick={stopVideo}
-              className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-accent/50 bg-background/70 text-accent shadow-[0_0_18px_hsl(var(--accent)/0.35)] backdrop-blur-md"
+            <div
+              className="relative pointer-events-auto overflow-hidden rounded-lg border border-accent/70 bg-background shadow-[0_0_44px_hsl(var(--accent)/0.48)]"
+              style={{
+                width: `min(86vw, ${aspect >= 1.7 ? 920 : aspect > 1.1 ? 720 : 560}px)`,
+                aspectRatio: `${aspect}`,
+                maxHeight: "78vh",
+              }}
             >
-              ×
-            </button>
+              <video
+                ref={videoRef}
+                src={src}
+                poster={poster}
+                controls
+                playsInline
+                preload="auto"
+                className="h-full w-full bg-background object-contain"
+                onPlay={() => notifyVideoState(true)}
+                onPause={() => notifyVideoState(false)}
+                onEnded={stopVideo}
+              />
+              <button
+                type="button"
+                aria-label="Close video"
+                onClick={stopVideo}
+                className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full border border-accent/50 bg-background/75 text-accent shadow-[0_0_18px_hsl(var(--accent)/0.35)] backdrop-blur-md"
+              >
+                ×
+              </button>
+            </div>
           </div>
         </Html>
       )}
 
-      {showPlay && (
+      {!active && (
         <group position={[0, 0, 0.08]} onClick={handleClick}>
           <mesh>
             <circleGeometry args={[0.48, 32]} />
@@ -234,15 +233,6 @@ const VideoFrame = ({
             <meshBasicMaterial color="#ffe8b0" toneMapped={false} />
           </mesh>
         </group>
-      )}
-
-      {nearby && (
-        <pointLight
-          position={[0, 1.3, 1.6]}
-          intensity={0.35}
-          color="#fff0d4"
-          distance={5}
-        />
       )}
     </group>
   );

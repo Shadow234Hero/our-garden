@@ -17,11 +17,12 @@ function mulberry32(a: number) {
   };
 }
 
-const MOTE_COUNT = 450;
+const MOTE_COUNT = 320;
 
 const MagicParticles = () => {
   const ref = useRef<THREE.InstancedMesh>(null);
   const timeRef = useRef(0);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const particles = useMemo(() => {
     const rng = mulberry32(31415);
@@ -43,7 +44,6 @@ const MagicParticles = () => {
     if (!ref.current) return;
     timeRef.current += delta;
     const t = timeRef.current;
-    const dummy = new THREE.Object3D();
 
     for (let i = 0; i < MOTE_COUNT; i++) {
       const p = particles[i];
