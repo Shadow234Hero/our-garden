@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
 import * as THREE from "three";
 
 interface AudioFlowersProps {
@@ -15,6 +16,11 @@ const audioFlowerPositions: [number, number, number][] = [
 ];
 
 const flowerColors = ["#ff69b4", "#da70d6", "#ff1493", "#ff85c0"];
+const voiceNotes = ["/audio/how.ogg", "/audio/i-love-you.ogg"];
+
+const notifyAudioState = (playing: boolean) => {
+  window.dispatchEvent(new CustomEvent("garden-video-playing", { detail: playing }));
+};
 
 const GlowingFlower = ({
   position,
@@ -93,11 +99,67 @@ const GlowingFlower = ({
 };
 
 const AudioFlowers = ({ scrollProgress }: AudioFlowersProps) => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const showVoiceMoment = scrollProgress > 0.66 && scrollProgress < 0.82;
+
+  const stopVoiceNotes = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    notifyAudioState(false);
+    setPlaying(false);
+    setCurrentIndex(0);
+  };
+
+  const playVoiceNote = (index: number) => {
+    const audio = audioRef.current ?? new Audio();
+    audioRef.current = audio;
+    audio.src = voiceNotes[index];
+    audio.preload = "auto";
+    audio.onended = () => {
+      if (index < voiceNotes.length - 1) {
+        setCurrentIndex(index + 1);
+        playVoiceNote(index + 1);
+      } else {
+        stopVoiceNotes();
+      }
+    };
+    setCurrentIndex(index);
+    setPlaying(true);
+    notifyAudioState(true);
+    audio.play().catch(() => {
+      setPlaying(false);
+      notifyAudioState(false);
+    });
+  };
+
+  useEffect(() => () => stopVoiceNotes(), []);
+
   return (
     <group>
       {audioFlowerPositions.map((pos, i) => (
         <GlowingFlower key={i} position={pos} color={flowerColors[i]} />
       ))}
+      {showVoiceMoment && (
+        <Html position={[0, 4.8, -262]} center distanceFactor={8} zIndexRange={[30, 0]}>
+          <div className="pointer-events-auto flex w-72 flex-col items-center gap-3 rounded-2xl border border-primary/40 bg-background/55 px-6 py-5 text-center shadow-[0_0_40px_hsl(var(--primary)/0.28)] backdrop-blur-md">
+            <p className="font-display text-2xl text-foreground">A voice note for you ♡</p>
+            <p className="font-body text-base text-muted-foreground">
+              {playing ? (currentIndex === 0 ? "How…" : "I love you…") : "Press to hear my heart"}
+            </p>
+            <button
+              type="button"
+              onClick={() => (playing ? stopVoiceNotes() : playVoiceNote(0))}
+              className="rounded-full bg-primary px-5 py-2 font-display text-sm uppercase tracking-widest text-primary-foreground shadow-[0_0_22px_hsl(var(--primary)/0.35)] transition hover:scale-105"
+            >
+              {playing ? "Pause" : "Play"}
+            </button>
+          </div>
+        </Html>
+      )}
     </group>
   );
 };
