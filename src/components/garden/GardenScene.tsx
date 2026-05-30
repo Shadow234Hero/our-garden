@@ -4,9 +4,10 @@ import GardenWorld from "./GardenWorld";
 
 interface GardenSceneProps {
   scrollProgress: number;
+  paused?: boolean;
 }
 
-const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
+const GardenScene = ({ scrollProgress, paused = false }: GardenSceneProps) => {
   return (
     <div className="fixed inset-0">
       <Canvas
@@ -20,7 +21,7 @@ const GardenScene = ({ scrollProgress }: GardenSceneProps) => {
           depth: true,
           alpha: false,
         }}
-        frameloop="always"
+        frameloop={paused ? "demand" : "always"}
       >
         <Suspense fallback={null}>
           <GardenWorld scrollProgress={scrollProgress} />
